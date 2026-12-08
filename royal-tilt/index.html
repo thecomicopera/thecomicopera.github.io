@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#14100d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="The Royal Tilt — A playable medieval European jousting game with authentic lance-breaking scoring and knight career progression.">
+  <title>The Royal Tilt | Medieval Jousting Tournament</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#arena-main" class="skip-link">Skip to tournament arena</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <svg class="brand-crest" aria-hidden="true" viewBox="0 0 36 36" width="36" height="36">
+        <path d="M18 2 L32 7 V18 C32 26.5 25.5 32 18 34 C10.5 32 4 26.5 4 18 V7 Z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="2"/>
+        <path d="M10 26 L26 10 M22 10 H26 V14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M11 10 L25 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 3" opacity="0.75"/>
+      </svg>
+      <div>
+        <h1>The Royal Tilt</h1>
+        <p class="subtitle">Medieval Jousting Lists</p>
+      </div>
+    </div>
+
+    <div class="header-stats" aria-label="Knight status">
+      <div class="stat-pill" id="rank-pill">
+        <span class="stat-label">Rank</span>
+        <strong id="hud-rank">Squire</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">Renown</span>
+        <strong id="hud-renown">0</strong>
+      </div>
+      <div class="stat-pill stat-pill--gold">
+        <span class="stat-label">Florins</span>
+        <strong id="hud-florins">0</strong>
+      </div>
+    </div>
+
+    <nav class="header-actions" aria-label="Tournament menu">
+      <button type="button" class="btn btn-secondary" id="open-armory-btn">
+        <span aria-hidden="true">&#9876;&#65039;</span> Armory
+      </button>
+      <button type="button" class="btn btn-secondary" id="open-heraldry-btn">
+        <span aria-hidden="true">&#128737;&#65039;</span> Heraldry
+      </button>
+      <button type="button" class="btn btn-secondary" id="open-manual-btn">
+        <span aria-hidden="true">&#128220;</span> Rules
+      </button>
+      <button type="button" class="btn btn-icon" id="mute-btn" aria-pressed="false" aria-label="Mute sound effects">
+        <span id="mute-icon" aria-hidden="true">&#128266;</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="arena-main" tabindex="-1" class="page-main">
+    <!-- Accessible live announcements for bout events -->
+    <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Arena Stage -->
+    <section class="arena-section" aria-label="Jousting Lists">
+      <div class="match-hud">
+        <div class="knight-card knight-card--player">
+          <div class="knight-card-head">
+            <span class="badge badge--player">You</span>
+            <h2 id="hud-player-name">Sir Rowan</h2>
+          </div>
+          <div class="knight-meters">
+            <div class="meter-row">
+              <span>Score</span>
+              <strong id="hud-player-score" class="score-value">0 pts</strong>
+            </div>
+            <div class="meter-row">
+              <span>Lances Broken</span>
+              <strong id="hud-player-broken">0</strong>
+            </div>
+            <div class="meter-row">
+              <span>Poise</span>
+              <div class="bar-track" aria-label="Player poise">
+                <div class="bar-fill bar-fill--player" id="hud-player-poise" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pass-center">
+          <span class="pass-label" id="hud-tourney-name">Village Fair</span>
+          <strong class="pass-counter" id="hud-pass">Ready</strong>
+          <span class="pass-sub" id="hud-phase-hint">Select a challenger or Ride!</span>
+        </div>
+
+        <div class="knight-card knight-card--foe">
+          <div class="knight-card-head">
+            <span class="badge badge--foe">Challenger</span>
+            <h2 id="hud-foe-name">Sir Aldous</h2>
+          </div>
+          <div class="knight-meters">
+            <div class="meter-row">
+              <span>Score</span>
+              <strong id="hud-foe-score" class="score-value">0 pts</strong>
+            </div>
+            <div class="meter-row">
+              <span>Lances Broken</span>
+              <strong id="hud-foe-broken">0</strong>
+            </div>
+            <div class="meter-row">
+              <span>Poise</span>
+              <div class="bar-track" aria-label="Challenger poise">
+                <div class="bar-fill bar-fill--foe" id="hud-foe-poise" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-frame">
+        <canvas id="joust-canvas" width="1120" height="440" aria-label="Jousting arena view showing both knights charging along the tilt barrier"></canvas>
+
+        <!-- Lobby overlay shown before starting a bout -->
+        <div class="arena-overlay" id="lobby-overlay">
+          <div class="parchment-panel">
+            <p class="eyebrow">Select Your Tournament Lists</p>
+            <h2>Choose a Challenger</h2>
+            <div class="opponent-grid" id="opponent-grid" role="list"></div>
+            <div class="lobby-footer">
+              <div class="equipped-summary" id="equipped-summary"></div>
+              <button type="button" class="btn btn-primary btn-lg" id="start-bout-btn">
+                Sound the Horns — Begin Joust
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inter-pass banner overlay -->
+        <div class="pass-banner" id="pass-banner" hidden>
+          <div class="pass-banner-card">
+            <p class="eyebrow" id="banner-pass-title">Course I Complete</p>
+            <h2 id="banner-headline">Splintered Shield!</h2>
+            <div class="banner-columns">
+              <div class="banner-col">
+                <h3 id="banner-p-name">Your Strike</h3>
+                <p id="banner-p-detail">Hit on Shield (+1) &bull; Broken Lance (+2)</p>
+              </div>
+              <div class="banner-col">
+                <h3 id="banner-f-name">Challenger Strike</h3>
+                <p id="banner-f-detail">Glanced Off Armor (0)</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="next-pass-btn" autofocus>
+              Ride Next Course
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tactile Combat & Accessibility Controls -->
+      <div class="controls-bar" id="controls-bar">
+        <div class="control-group control-group--aim">
+          <span class="control-title">Lance Aim <span class="kbd-hint"><kbd>W</kbd>/<kbd>S</kbd> or Drag</span></span>
+          <div class="aim-controls-row">
+            <div class="segmented" role="group" aria-label="Lance target elevation">
+              <button type="button" class="seg-btn" data-aim="helm" id="aim-helm-btn">Helm <span class="pts-tag">(2)</span></button>
+              <button type="button" class="seg-btn is-active" data-aim="shield" id="aim-shield-btn">Shield <span class="pts-tag">(1)</span></button>
+              <button type="button" class="seg-btn" data-aim="torso" id="aim-torso-btn">Torso <span class="pts-tag">(1)</span></button>
+            </div>
+            <label class="visually-hidden" for="aim-slider">Fine lance elevation</label>
+            <input type="range" id="aim-slider" class="aim-slider" min="-92" max="88" value="0" step="1">
+          </div>
+        </div>
+
+        <div class="control-group control-group--guard">
+          <span class="control-title">Shield Guard <span class="kbd-hint"><kbd>A</kbd>/<kbd>D</kbd></span></span>
+          <div class="segmented" role="group" aria-label="Shield guard position">
+            <button type="button" class="seg-btn" data-guard="high" id="guard-high-btn">Guard High</button>
+            <button type="button" class="seg-btn is-active" data-guard="mid" id="guard-mid-btn">Guard Mid</button>
+          </div>
+        </div>
+
+        <div class="control-group control-group--action">
+          <span class="control-title">Charge &amp; Strike <span class="kbd-hint"><kbd>Space</kbd></span></span>
+          <button type="button" class="btn btn-primary btn-action" id="spur-strike-btn">
+            Spur &amp; Couch Lance
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Career & Scoring Strip -->
+    <section class="ledger-strip" aria-label="Tournament progress and scoring summary">
+      <div class="ledger-card">
+        <h2>Rank Progression</h2>
+        <div class="rank-progress-wrap">
+          <div class="rank-progress-meta">
+            <span id="rank-next-label">Next: Bachelor Knight (150 Renown)</span>
+            <span id="rank-percent-label">0%</span>
+          </div>
+          <progress id="rank-progress" value="0" max="150"></progress>
+        </div>
+        <p class="ledger-note" id="career-record">Bouts: 0 &bull; Wins: 0 &bull; Lances Broken: 0 &bull; Unhorsings: 0</p>
+      </div>
+
+      <div class="ledger-card">
+        <h2>Chivalric Scoring (3 Courses)</h2>
+        <ul class="scoring-pills">
+          <li><strong>Helm Hit:</strong> 2 pts</li>
+          <li><strong>Shield / Torso Hit:</strong> 1 pt</li>
+          <li><strong>Broken Lance:</strong> +2 pts</li>
+          <li><strong>Unhorsing:</strong> +3 pts &amp; Instant Win</li>
+          <li><strong>Barrier Foul:</strong> -1 pt</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Royal Tilt &mdash; Pure static HTML5 Canvas &amp; ES Modules. Progress saved locally in your browser.</p>
+  </footer>
+
+  <!-- Armory & Stables Dialog -->
+  <dialog id="armory-dialog" closedby="any" aria-labelledby="armory-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Royal Purveyor</p>
+          <h1 id="armory-title">Armory &amp; Stables</h1>
+        </div>
+        <div class="dialog-header-right">
+          <span class="stat-pill stat-pill--gold">
+            <span class="stat-label">Florins</span>
+            <strong id="armory-florins">0</strong>
+          </span>
+          <form method="dialog">
+            <button type="submit" class="btn btn-secondary" aria-label="Close Armory">Close</button>
+          </form>
+        </div>
+      </div>
+      <p class="dialog-lead">Invest tournament purses in stronger lances, plate armor, heraldic shields, and swift destriers.</p>
+      <div class="armory-categories" id="armory-content"></div>
+    </div>
+  </dialog>
+
+  <!-- Heraldry Dialog -->
+  <dialog id="heraldry-dialog" closedby="any" aria-labelledby="heraldry-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">College of Arms</p>
+          <h1 id="heraldry-title">Knight Heraldry</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn btn-secondary" aria-label="Close Heraldry">Close</button>
+        </form>
+      </div>
+      <form id="heraldry-form" class="heraldry-form">
+        <div class="field-group">
+          <label for="knight-name-input">Knight Name &amp; Title</label>
+          <input id="knight-name-input" type="text" maxlength="24" required autocomplete="nickname">
+        </div>
+        <fieldset class="fieldset-clean">
+          <legend>Shield Crest</legend>
+          <div class="crest-grid" id="crest-grid"></div>
+        </fieldset>
+        <fieldset class="fieldset-clean">
+          <legend>House Colors</legend>
+          <div class="palette-grid" id="palette-grid"></div>
+        </fieldset>
+        <div class="dialog-actions">
+          <button type="submit" class="btn btn-primary">Save Heraldry</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Field Manual / Rules Dialog -->
+  <dialog id="manual-dialog" closedby="any" aria-labelledby="manual-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Ordinances of Chivalry</p>
+          <h1 id="manual-title">Rules of the Lists</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn btn-secondary" aria-label="Close Rules">Close</button>
+        </form>
+      </div>
+      <div class="manual-body">
+        <section>
+          <h2>How to Joust</h2>
+          <ol>
+            <li><strong>Gallop &amp; Spur:</strong> Press <kbd>Space</kbd> or click <strong>Spur &amp; Couch Lance</strong> on the cadence pulse during the charge to build thunderous speed without losing steadiness.</li>
+            <li><strong>Aim Your Lance:</strong> Move your pointer up/down across the arena, press <kbd>W</kbd>/<kbd>S</kbd> (or <kbd>&uarr;</kbd>/<kbd>&darr;</kbd>), or tap the target buttons to aim for the <strong>Helm (2 pts)</strong>, <strong>Shield (1 pt)</strong>, or <strong>Torso (1 pt)</strong>. Avoid dipping too low into the wooden tilt barrier!</li>
+            <li><strong>Set Your Guard:</strong> Toggle <strong>Guard High</strong> or <strong>Guard Mid</strong> (<kbd>A</kbd>/<kbd>D</kbd> or <kbd>&larr;</kbd>/<kbd>&rarr;</kbd>) to deflect incoming blows on your shield and protect your poise.</li>
+            <li><strong>Strike Window:</strong> As the distance meter turns gold, press <kbd>Space</kbd> or click to couch and thrust at the moment of impact for a chance to <strong>shatter your lance (+2 pts)</strong> or <strong>unhorse</strong> your opponent!</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Historical Scoring (The Cheque)</h2>
+          <p>Each bout lasts <strong>3 courses</strong>. Highest total points wins the tournament purse and Renown. Ties are broken by most broken lances, then by a sudden-death <em>Course of Honor</em>.</p>
+        </section>
+        <section class="danger-zone">
+          <h2>Career Ledger</h2>
+          <p>All progress is saved automatically in browser storage.</p>
+          <button type="button" class="btn btn-danger" id="reset-progress-btn">Reset Career Progress</button>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Bout Result Dialog -->
+  <dialog id="bout-result-dialog" closedby="any" aria-labelledby="result-title">
+    <div class="dialog-shell result-shell">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow" id="result-eyebrow">Tournament Decree</p>
+          <h1 id="result-title">Victory in the Lists!</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn btn-secondary" aria-label="Close Result">Close</button>
+        </form>
+      </div>
+      <div class="result-scoreboard" id="result-scoreboard"></div>
+      <div class="result-rewards" id="result-rewards"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="result-armory-btn">Visit Armory</button>
+        <form method="dialog">
+          <button type="submit" class="btn btn-primary" autofocus>Return to Lists</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
