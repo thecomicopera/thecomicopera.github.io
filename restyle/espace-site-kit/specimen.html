@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anthony Dissmore — thecomicopera</title>
+<style>
+	@font-face { font-family: "Syncopate"; src: url(fonts/Syncopate-Bold.ttf); font-weight: 700; }
+	@font-face { font-family: "Syncopate"; src: url(fonts/Syncopate-Regular.ttf); font-weight: 400; }
+	@font-face { font-family: "Jost"; src: url(fonts/Jost.ttf); font-weight: 100 900; }
+	@font-face { font-family: "Plex Mono"; src: url(fonts/IBMPlexMono-Regular.ttf); font-weight: 400; }
+	@font-face { font-family: "Plex Mono"; src: url(fonts/IBMPlexMono-Medium.ttf); font-weight: 500; }
+
+	:root {
+		--vinyl: #F3EFE6;
+		--cream: #E7E0D2;
+		--ink: #141312;
+		--lucite: #3B3632;
+		--steel: #A9ADB1;
+		--steel-lt: #D4D6D8;
+		--amber: #E0771C;
+		--oxblood: #6E1A1F;
+		--olive: #5E6233;
+		--cobalt: #1F3FA8;
+		--display: "Syncopate", "Eurostile", "Arial Black", sans-serif;
+		--body: "Jost", "Futura", "Century Gothic", sans-serif;
+		--mono: "Plex Mono", ui-monospace, monospace;
+	}
+	* { box-sizing: border-box; }
+	body {
+		margin: 0;
+		background: var(--vinyl);
+		color: var(--ink);
+		font: 400 17px/1.6 var(--body);
+	}
+	main { max-width: 1120px; margin: auto; padding: 0 40px 0; position: relative; }
+
+	/* the asymmetric zipper: an offset vertical rule with teeth */
+	.zipper {
+		position: absolute; top: 0; bottom: 0; left: 62%;
+		width: 10px; pointer-events: none;
+		background: repeating-linear-gradient(180deg, var(--steel) 0 3px, transparent 3px 9px);
+		opacity: .55;
+	}
+
+	nav {
+		display: flex; justify-content: space-between; align-items: center;
+		padding: 26px 0; position: relative; z-index: 1;
+	}
+	.wordmark { font: 700 13px var(--display); letter-spacing: .32em; }
+	.navlinks { display: flex; gap: 34px; font: 500 12px var(--mono); letter-spacing: .14em; }
+	.navlinks a { color: var(--ink); text-decoration: none; position: relative; }
+	.navlinks a.on::after {
+		/* pendulum strip: a circle on a long strip */
+		content: ""; position: absolute; left: 50%; top: 22px; width: 2px; height: 18px;
+		background: var(--ink); transform: translateX(-50%);
+	}
+	.navlinks a.on::before {
+		content: ""; position: absolute; left: 50%; top: 40px; width: 10px; height: 10px;
+		border-radius: 50%; background: var(--amber); transform: translateX(-50%);
+	}
+
+	.hero {
+		display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; align-items: center;
+		padding: 56px 0 70px; position: relative; z-index: 1;
+	}
+	.kicker { font: 500 12px var(--mono); letter-spacing: .2em; color: var(--lucite); margin: 0 0 18px; }
+	h1 {
+		font: 700 clamp(40px, 6vw, 70px)/1.02 var(--display);
+		letter-spacing: .04em; margin: 0; text-transform: uppercase;
+	}
+	h1 span { display: block; color: var(--oxblood); }
+	.lead { max-width: 46ch; font-size: 19px; font-weight: 400; margin: 28px 0 0; color: var(--lucite); }
+	.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+	.chip {
+		font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase;
+		padding: 7px 14px 7px 26px; border-radius: 999px; background: var(--cream); position: relative;
+	}
+	.chip::before {
+		content: ""; position: absolute; left: 10px; top: 50%; width: 8px; height: 8px;
+		margin-top: -4px; border-radius: 50%; background: var(--ink);
+	}
+
+	/* Espace dial emblem */
+	.dial {
+		justify-self: center; width: 360px; height: 360px; border-radius: 50%;
+		background: radial-gradient(circle at 50% 50%, #E8EAEC 0 58%, #B9BDC1 59% 61%, #E8EAEC 62% 68%, #9FA3A7 69% 100%);
+		position: relative; box-shadow: 0 30px 60px -30px #14131266, inset 0 -8px 20px #0000001a;
+	}
+	.dial .acrylic {
+		position: absolute; width: 230px; height: 230px; border-radius: 50%;
+		left: 38px; top: 52px;
+		background: radial-gradient(circle at 35% 30%, #F7A45A, #E0771C 55%, #B3540E);
+		opacity: .94; box-shadow: inset 0 0 0 6px #ffffff2a;
+	}
+	.dial .face {
+		position: absolute; width: 112px; height: 112px; border-radius: 50%;
+		left: 98px; top: 112px; background: var(--vinyl);
+		box-shadow: 0 4px 10px #0003;
+	}
+	.dial .face::before, .dial .face::after {
+		content: ""; position: absolute; left: 50%; bottom: 50%; width: 3px; background: var(--ink);
+		transform-origin: bottom center; border-radius: 2px;
+	}
+	.dial .face::before { height: 34px; transform: translateX(-50%) rotate(-38deg); }
+	.dial .face::after { height: 46px; width: 2px; background: var(--cobalt); transform: translateX(-50%) rotate(64deg); }
+	.dial .cap { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); left: 149px; top: 163px; }
+
+	/* disc-mail divider (linked discs) */
+	.discmail {
+		height: 34px; margin: 0 0 40px;
+		background:
+			radial-gradient(circle at 17px 17px, var(--steel-lt) 0 11px, var(--steel) 11.5px 12.5px, transparent 13px) 0 0 / 34px 34px,
+			radial-gradient(circle at 17px 17px, transparent 0 3px, var(--lucite) 3.5px 4.5px, transparent 5px) 17px 0 / 34px 34px;
+	}
+
+	.label { display: flex; align-items: baseline; gap: 18px; margin: 0 0 26px; position: relative; z-index: 1; }
+	.label h2 { font: 700 14px var(--display); letter-spacing: .3em; margin: 0; }
+	.label span { font: 400 12px var(--mono); color: var(--lucite); letter-spacing: .1em; }
+
+	.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; position: relative; z-index: 1; }
+
+	.card {
+		background: var(--cream); padding: 26px 24px 24px; display: flex; flex-direction: column;
+		border-radius: 28px;
+		/* circular cutout punched in the top-right corner */
+		-webkit-mask: radial-gradient(circle at calc(100% - 40px) 40px, transparent 17px, #000 17.5px);
+		mask: radial-gradient(circle at calc(100% - 40px) 40px, transparent 17px, #000 17.5px);
+	}
+	.card.feature {
+		grid-column: span 2; background: var(--ink); color: var(--vinyl);
+		display: grid; grid-template-columns: 1fr 210px; gap: 26px; align-items: center;
+		border-radius: 140px 28px 28px 140px; padding: 30px 34px 30px 30px;
+		-webkit-mask: none; mask: none;
+	}
+	.port {
+		width: 210px; height: 210px; border-radius: 50%; overflow: hidden; position: relative;
+		background: radial-gradient(circle at 40% 35%, #2a2724, #0e0d0c);
+		box-shadow: 0 0 0 10px var(--lucite), 0 0 0 12px var(--steel);
+	}
+	.port svg { width: 100%; height: 100%; }
+	.feature .order { grid-column: 1; grid-row: 1; }
+	.feature .order2 { order: -1; }
+
+	.meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 10px; }
+	.badge {
+		font: 500 10px var(--mono); letter-spacing: .14em; text-transform: uppercase;
+		background: var(--ink); color: var(--vinyl); padding: 5px 11px; border-radius: 999px;
+	}
+	.badge.live { background: var(--amber); color: var(--ink); }
+	.badge.tool { background: var(--olive); color: var(--vinyl); }
+	.tech { font: 400 11px var(--mono); color: var(--lucite); }
+	.card:not(.feature) .meta { padding-right: 52px; }
+	.card:not(.feature) .meta { flex-direction: column; align-items: flex-start; gap: 8px; }
+	.feature .tech { color: var(--steel); }
+	.card h3 { font: 500 24px/1.15 var(--body); margin: 0 0 10px; letter-spacing: .01em; }
+	.feature h3 { font: 700 26px var(--display); letter-spacing: .06em; text-transform: uppercase; }
+	.card p { margin: 0 0 22px; font-size: 15.5px; line-height: 1.6; color: var(--lucite); flex: 1; }
+	.feature p { color: #CFC8BB; }
+	.links { display: flex; gap: 10px; flex-wrap: wrap; }
+	.btn {
+		font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+		padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--ink); color: var(--ink);
+	}
+	.btn.primary { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+	.feature .btn { border-color: var(--steel); color: var(--vinyl); }
+	.feature .btn.primary { border-color: var(--amber); color: var(--ink); }
+
+	footer {
+		margin-top: 70px; background: var(--ink); color: var(--steel-lt);
+		padding: 0 0 34px; font: 400 12px var(--mono); letter-spacing: .06em;
+	}
+	footer .discmail { margin: 0 0 30px;
+		background:
+			radial-gradient(circle at 17px 17px, #3B3632 0 11px, #5a5450 11.5px 12.5px, transparent 13px) 0 0 / 34px 34px,
+			radial-gradient(circle at 17px 17px, transparent 0 3px, var(--steel) 3.5px 4.5px, transparent 5px) 17px 0 / 34px 34px;
+	}
+	footer .row { max-width: 1120px; margin: auto; padding: 0 40px; display: flex; justify-content: space-between; gap: 20px; }
+	footer a { color: var(--amber); text-decoration: none; }
+
+	.sheet{padding:56px 64px;width:1600px}
+	.top{display:flex;justify-content:space-between;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:34px}
+	.top h1{font-size:44px}.top p{font:500 12px var(--mono);letter-spacing:.2em;margin:0}
+	h4{font:700 12px var(--display);letter-spacing:.3em;margin:0 0 16px}
+	.pal{display:grid;grid-template-columns:repeat(9,1fr);gap:12px;margin-bottom:40px}
+	.blk{height:150px;border-radius:999px 999px 22px 22px;padding:58px 14px 14px;display:flex;flex-direction:column;justify-content:end;gap:4px}
+	.blk b{font:500 15px/1.1 var(--body)}.blk code{font:400 11px var(--mono)}
+	.sw small{display:block;font:400 11px var(--mono);color:var(--lucite);margin-top:8px}
+	.row2{display:grid;grid-template-columns:1.25fr 1fr;gap:48px}
+	.type>div{border-top:1px solid var(--steel);padding:14px 0;display:grid;grid-template-columns:150px 1fr;align-items:baseline}
+	.type>div>span{font:400 11px var(--mono);color:var(--lucite)}
+	.mot{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+	.m{background:var(--cream);border-radius:22px;padding:16px;height:170px;display:flex;flex-direction:column;justify-content:space-between}
+	.m b{font:500 14px var(--body)}.m small{font:400 10.5px/1.4 var(--mono);color:var(--lucite)}
+	.vis{flex:1;display:grid;place-items:center}
+</style></head><body><div class="sheet">
+<div class="top"><h1>Espace <span style="display:inline;color:var(--amber)">/</span> Style Sheet</h1><p>THECOMICOPERA · V1 · COSMOCORPS 1964 → ESPACE 1971 → RABANNE 1966</p></div>
+<h4>PALETTE</h4><div class="pal"><div class="sw"><div class="blk" style="background:#F3EFE6;box-shadow:inset 0 0 0 1.5px #A9ADB1;color:var(--ink)"><b>Vinyl White</b><code>#F3EFE6</code></div><small>Page background</small></div><div class="sw"><div class="blk" style="background:#E7E0D2;color:var(--ink)"><b>Cosmocorps Cream</b><code>#E7E0D2</code></div><small>Cards, chips</small></div><div class="sw"><div class="blk" style="background:#141312;color:var(--vinyl)"><b>Space Black</b><code>#141312</code></div><small>Text, feature cards</small></div><div class="sw"><div class="blk" style="background:#3B3632;color:var(--vinyl)"><b>Smoked Lucite</b><code>#3B3632</code></div><small>Body copy, dark surfaces</small></div><div class="sw"><div class="blk" style="background:#A9ADB1;color:var(--ink)"><b>Brushed Steel</b><code>#A9ADB1</code></div><small>Rules, rims, zipper</small></div><div class="sw"><div class="blk" style="background:#E0771C;color:var(--ink)"><b>Espace Amber</b><code>#E0771C</code></div><small>Primary action, live</small></div><div class="sw"><div class="blk" style="background:#6E1A1F;color:var(--vinyl)"><b>Oxblood Patent</b><code>#6E1A1F</code></div><small>Name, links, emphasis</small></div><div class="sw"><div class="blk" style="background:#5E6233;color:var(--vinyl)"><b>Olive Wool</b><code>#5E6233</code></div><small>Tool badges, tags</small></div><div class="sw"><div class="blk" style="background:#1F3FA8;color:var(--vinyl)"><b>Cardin Cobalt</b><code>#1F3FA8</code></div><small>Focus ring only</small></div></div>
+<div class="row2"><div class="type"><h4>TYPE</h4>
+<div><span>DISPLAY · Syncopate 700<br>caps, +0.04–0.3em</span><b style="font:700 40px var(--display);letter-spacing:.04em">ANTHONY DISSMORE</b></div>
+<div><span>HEADLINE · Jost 500</span><b style="font:500 30px var(--body)">Burger Boy Summer Predictor</b></div>
+<div><span>BODY · Jost 400 / 17px / 1.6</span><p style="margin:0;font-size:17px;color:var(--lucite)">A curl-noise river flows endlessly across a field; the survey grid straightens itself the moment you look away.</p></div>
+<div><span>META · IBM Plex Mono 500</span><b style="font:500 13px var(--mono);letter-spacing:.14em">THREE.JS · WEB AUDIO · 09 PIECES</b></div>
+<div><span>COMPONENTS</span><div class="links" style="align-items:center"><a class="btn primary">Play now</a><a class="btn">Code</a><span class="badge live">Live</span><span class="badge tool">Tool</span><span class="badge">Game</span><span class="chip">p5.js</span></div></div>
+</div>
+<div><h4>MOTIFS</h4><div class="mot">
+<div class="m"><b>Espace dial</b><div class="vis"><div style="width:86px;height:86px;border-radius:50%;background:radial-gradient(#E8EAEC 0 58%,#9FA3A7 60%);position:relative"><div style="position:absolute;left:10px;top:14px;width:54px;height:54px;border-radius:50%;background:var(--amber)"></div><div style="position:absolute;left:24px;top:28px;width:26px;height:26px;border-radius:50%;background:var(--vinyl)"></div></div></div><small>Offset acrylic disc. Hero emblem, favicon.</small></div>
+<div class="m"><b>Porthole</b><div class="vis"><div style="width:80px;height:80px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 6px var(--lucite),0 0 0 8px var(--steel)"></div></div><small>Round frame for previews and screenshots.</small></div>
+<div class="m"><b>Cutout</b><div class="vis"><div style="width:110px;height:76px;border-radius:16px;background:var(--vinyl);-webkit-mask:radial-gradient(circle at 84px 22px,transparent 11px,#000 11.5px)"></div></div><small>Circle punched from card corner (CSS mask).</small></div>
+<div class="m"><b>Disc mail</b><div class="vis" style="width:100%"><div class="discmail" style="margin:0;width:100%"></div></div><small>Linked discs. Dividers, footer edge.</small></div>
+<div class="m"><b>Pendulum</b><div class="vis"><div style="width:2px;height:40px;background:var(--ink);position:relative"><div style="position:absolute;left:-6px;bottom:-12px;width:14px;height:14px;border-radius:50%;background:var(--amber)"></div></div></div><small>Strip + circle. Active nav state.</small></div>
+<div class="m"><b>Zipper</b><div class="vis"><div style="width:10px;height:80px;background:repeating-linear-gradient(180deg,var(--steel) 0 3px,transparent 3px 9px)"></div></div><small>Asymmetric vertical rule, off-center.</small></div>
+</div></div></div></div></body></html>
