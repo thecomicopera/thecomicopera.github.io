@@ -631,7 +631,10 @@ export class JoustRenderer {
 
     // 2. Gallop Cadence & Strike Window bar (top-left of canvas)
     const dist = state.foe.x - state.player.x;
-    const inStrikeWindow = !state.impactResolved && dist < 285 && dist > 95;
+    const strikeMax = state.strikeWindowMax || 285;
+    const beatMin = state.beatMin ?? 0.34;
+    const beatMax = state.beatMax ?? 0.68;
+    const inStrikeWindow = !state.impactResolved && dist < strikeMax && dist > 95;
 
     ctx.save();
     ctx.fillStyle = 'rgba(18, 13, 10, 0.86)';
@@ -661,9 +664,9 @@ export class JoustRenderer {
     ctx.fillStyle = '#2b2118';
     ctx.fillRect(meterX, meterY, meterW, meterH);
 
-    // Sweet spot zone in center
+    // Sweet spot zone in center (scales with Spurs & Destrier perks)
     ctx.fillStyle = inStrikeWindow ? 'rgba(255, 213, 107, 0.6)' : 'rgba(92, 184, 114, 0.5)';
-    ctx.fillRect(meterX + meterW * 0.36, meterY, meterW * 0.28, meterH);
+    ctx.fillRect(meterX + meterW * beatMin, meterY, meterW * (beatMax - beatMin), meterH);
 
     // Moving cadence cursor
     const pulse = (Math.sin(state.cadencePhase) + 1) * 0.5;

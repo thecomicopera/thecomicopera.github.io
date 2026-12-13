@@ -1,10 +1,16 @@
 import {
   RANKS,
+  MAX_UPGRADE_LEVEL,
   EQUIPMENT_CATALOG,
   OPPONENTS,
   CRESTS,
   PALETTES,
   getRankForRenown,
+  getItemUpgradeLevel,
+  getUpgradeCost,
+  getEffectiveItem,
+  getItemBonusPills,
+  computeLoadoutStats,
 } from './data.js';
 import { sound } from './audio.js';
 import { JoustRenderer } from './renderer.js';
@@ -24,13 +30,16 @@ const DEFAULT_SAVE = {
     armor: ['mail'],
     shield: ['heater'],
     steed: ['bay'],
+    spurs: ['iron_spurs'],
   },
   equipped: {
     lance: 'ash',
     armor: 'mail',
     shield: 'heater',
     steed: 'bay',
+    spurs: 'iron_spurs',
   },
+  upgrades: {},
   stats: {
     bouts: 0,
     wins: 0,
@@ -50,6 +59,7 @@ function loadSave() {
       ...parsed,
       owned: { ...DEFAULT_SAVE.owned, ...(parsed.owned || {}) },
       equipped: { ...DEFAULT_SAVE.equipped, ...(parsed.equipped || {}) },
+      upgrades: { ...(parsed.upgrades || {}) },
       stats: { ...DEFAULT_SAVE.stats, ...(parsed.stats || {}) },
     };
   } catch {
@@ -141,6 +151,7 @@ class JoustGame {
       openManualBtn: document.getElementById('open-manual-btn'),
       armoryDialog: document.getElementById('armory-dialog'),
       armoryFlorins: document.getElementById('armory-florins'),
+      armoryLoadoutSummary: document.getElementById('armory-loadout-summary'),
       armoryContent: document.getElementById('armory-content'),
       heraldryDialog: document.getElementById('heraldry-dialog'),
       heraldryForm: document.getElementById('heraldry-form'),
@@ -352,9 +363,8 @@ class JoustGame {
   resetArenaToIdle() {
     const opp = this.getSelectedOpponent();
     const palette = getPalette(this.save);
-    const lance = getEquippedItem(this.save, 'lance');
-    const armor = getEquippedItem(this.save, 'armor');
-    const steed = getEquippedItem(this.save, 'steed');
+    const loadout = computeLoadoutStats(this.save);
+    const { lance, armor, steed } = loadout.items;
 
     this.state = {
       phase: 'lobby',
@@ -368,6 +378,9 @@ class JoustGame {
       postImpactTimer: 0,
       impactResolved: false,
       effectiveAimY: 0,
+      strikeWindowMax: 285 + loadout.strikeWindowBonus,
+      beatMin: Math.max(0.16, 0.34 - loadout.spurWindowBonus),
+      beatMax: Math.min(0.84, 0.68 + loadout.spurWindowBonus),
       courseNumber: 0,
       maxCourses: 3,
       tieBreaker: false,
@@ -392,8 +405,8 @@ class JoustGame {
         riderTilt: 0,
         score: 0,
         brokenCount: 0,
-        poise: armor.poiseMax,
-        poiseMax: armor.poiseMax,
+        poise: loadout.poiseMax,
+        poiseMax: loadout.poiseMax,
         primaryColor: palette.primary,
         secondaryColor: palette.secondary,
         horseColor: '#664026',
@@ -435,9 +448,8 @@ class JoustGame {
 
   syncKnightsAppearance() {
     const palette = getPalette(this.save);
-    const lance = getEquippedItem(this.save, 'lance');
-    const armor = getEquippedItem(this.save, 'armor');
-    const steed = getEquippedItem(this.save, 'steed');
+    const loadout = computeLoadoutStats(this.save);
+    const { lance, armor, steed } = loadout.items;
     const p = this.state.player;
     p.primaryColor = palette.primary;
     p.secondaryColor = palette.secondary;
@@ -445,9 +457,12 @@ class JoustGame {
     p.lanceTier = lance.tier;
     p.armorTier = armor.tier;
     p.steedTier = steed.tier;
+    this.state.strikeWindowMax = 285 + loadout.strikeWindowBonus;
+    this.state.beatMin = Math.max(0.16, 0.34 - loadout.spurWindowBonus);
+    this.state.beatMax = Math.min(0.84, 0.68 + loadout.spurWindowBonus);
     if (this.state.phase === 'lobby') {
-      p.poiseMax = armor.poiseMax;
-      p.poise = armor.poiseMax;
+      p.poiseMax = loadout.poiseMax;
+      p.poise = loadout.poiseMax;
     }
   }
 
@@ -463,7 +478,7 @@ class JoustGame {
 
   startNextCourse() {
     const opp = this.getSelectedOpponent();
-    const steed = getEquippedItem(this.save, 'steed');
+    const loadout = computeLoadoutStats(this.save);
 
     this.el.passBanner.hidden = true;
     this.state.courseNumber += 1;
@@ -478,10 +493,17 @@ class JoustGame {
     this.state.cadencePhase = 0;
     this.state.particles = [];
     this.state.callouts = [];
+    this.state.strikeWindowMax = 285 + loadout.strikeWindowBonus;
+    this.state.beatMin = Math.max(0.16, 0.34 - loadout.spurWindowBonus);
+    this.state.beatMax = Math.min(0.84, 0.68 + loadout.spurWindowBonus);
 
     const p = this.state.player;
     p.x = 105;
-    p.speed = 0.72 * steed.topSpeed;
+    p.speed = 0.72 * loadout.topSpeed;
+    if (this.state.courseNumber > 1 && loadout.coursePoiseRegen > 0 && p.poise < p.poiseMax) {
+      p.poise = Math.min(p.poiseMax, p.poise + loadout.coursePoiseRegen);
+      this.addCallout(p.x + 20, p.y - 90, `+${loadout.coursePoiseRegen} POISE`, '#9be6ff');
+    }
     p.couched = false;
     p.strikeQuality = 0.85;
     p.spurCooldown = 0;
@@ -538,15 +560,15 @@ class JoustGame {
     if (this.state.phase !== 'charge' || this.state.impactResolved) return;
     const p = this.state.player;
     const f = this.state.foe;
-    const steed = getEquippedItem(this.save, 'steed');
+    const loadout = computeLoadoutStats(this.save);
     const dist = f.x - p.x;
 
     // Strike window close to crossing
-    if (dist < 285 && dist > 95) {
+    if (dist < this.state.strikeWindowMax && dist > 95) {
       if (!p.couched) {
         p.couched = true;
-        // Closer to ideal crossing (dist ~ 155..215) yields higher strike quality
-        p.strikeQuality = dist >= 135 && dist <= 235 ? 1.12 : 0.94;
+        // Closer to ideal crossing yields higher strike quality
+        p.strikeQuality = dist >= 130 && dist <= 235 + loadout.strikeWindowBonus * 0.5 ? 1.14 : 0.96;
         sound.playSpur();
         this.haptic(18);
         this.addCallout(p.x + 25, p.y - 82, 'LANCE COUCHED!', '#ffd56b');
@@ -559,15 +581,15 @@ class JoustGame {
     p.spurCooldown = 0.24;
 
     const pulse = (Math.sin(this.state.cadencePhase) + 1) * 0.5;
-    if (pulse >= 0.34 && pulse <= 0.68) {
-      p.speed = Math.min(1.48 * steed.topSpeed, p.speed + 0.14);
+    if (pulse >= this.state.beatMin && pulse <= this.state.beatMax) {
+      p.speed = Math.min(1.52 * loadout.topSpeed, p.speed + loadout.spurBoost);
       p.wobbleBoost = Math.max(0, p.wobbleBoost - 0.05);
       sound.playSpur();
       this.haptic(10);
       this.spawnDust(p.x - 24, p.y + 38, 5, '#d5b98e');
       this.addCallout(p.x, p.y - 78, 'CLEAN SPUR!', '#88e39c');
     } else {
-      p.speed = Math.min(1.3 * steed.topSpeed, p.speed + 0.04);
+      p.speed = Math.min(1.32 * loadout.topSpeed, p.speed + 0.04);
       p.wobbleBoost = Math.min(0.28, p.wobbleBoost + 0.09);
       this.addCallout(p.x, p.y - 78, 'OFF BEAT', '#f0a27a');
     }
@@ -608,8 +630,7 @@ class JoustGame {
 
     const p = s.player;
     const f = s.foe;
-    const steed = getEquippedItem(this.save, 'steed');
-    const lance = getEquippedItem(this.save, 'lance');
+    const loadout = computeLoadoutStats(this.save);
     const opp = this.getSelectedOpponent();
 
     // Keyboard continuous aim adjustment
@@ -628,15 +649,15 @@ class JoustGame {
     // Cadence oscillation & gentle natural acceleration
     s.cadencePhase += rawDt * (5.2 + p.speed * 1.4);
     if (!s.impactResolved) {
-      p.speed = Math.min(1.22 * steed.topSpeed, Math.max(p.speed, 0.82 * steed.topSpeed) + dt * 0.14);
+      p.speed = Math.min(1.22 * loadout.topSpeed, Math.max(p.speed, 0.82 * loadout.topSpeed) + dt * 0.14);
       f.speed = Math.min(1.26 * opp.speed, f.speed + dt * 0.16);
     }
 
     // Mirror beat & strike window feedback onto the action button for thumb play
     const distNow = f.x - p.x;
-    const inStrike = s.phase === 'charge' && !s.impactResolved && distNow < 285 && distNow > 95;
+    const inStrike = s.phase === 'charge' && !s.impactResolved && distNow < s.strikeWindowMax && distNow > 95;
     const pulseNow = (Math.sin(s.cadencePhase) + 1) * 0.5;
-    const inBeat = s.phase === 'charge' && !s.impactResolved && !inStrike && pulseNow >= 0.34 && pulseNow <= 0.68;
+    const inBeat = s.phase === 'charge' && !s.impactResolved && !inStrike && pulseNow >= s.beatMin && pulseNow <= s.beatMax;
     this.el.spurStrikeBtn.classList.toggle('is-strike-window', inStrike && !p.couched);
     this.el.spurStrikeBtn.classList.toggle('is-beat', inBeat);
     if (p.couched && !s.impactResolved) {
@@ -648,7 +669,7 @@ class JoustGame {
     }
 
     // Effective aim with subtle horse gallop sway
-    const swayAmp = (0.14 / (steed.steadiness * lance.precision)) + p.wobbleBoost;
+    const swayAmp = (0.14 / (loadout.steadiness * loadout.precision)) + p.wobbleBoost;
     s.effectiveAimY = Math.max(
       -0.95,
       Math.min(0.92, p.aimY + Math.sin(s.time * 7.5) * swayAmp)
@@ -711,7 +732,20 @@ class JoustGame {
     }
   }
 
-  evaluateStrike({ aim, speed, power, shatterBonus, couchedQuality, defenderGuard, defenderArmorResist, defenderGuardPower, skill }) {
+  evaluateStrike({
+    aim,
+    speed,
+    power,
+    shatterBonus,
+    helmShatterBonus = 0,
+    couchedQuality,
+    defenderGuard,
+    defenderArmorResist,
+    defenderGuardPower,
+    defenderShatterReduce = 0,
+    defenderGuardBlocksShatter = false,
+    skill,
+  }) {
     if (aim > 0.72) {
       return {
         zone: 'foul',
@@ -728,7 +762,7 @@ class JoustGame {
     else if (aim > 0.25) zone = 'torso';
 
     // Miss check if poorly aligned or low skill
-    const missChance = Math.max(0.04, 0.22 - skill * 0.16);
+    const missChance = Math.max(0.03, 0.22 - skill * 0.16);
     if (Math.random() < missChance) {
       return {
         zone: 'miss',
@@ -750,13 +784,23 @@ class JoustGame {
     const rawShatter =
       0.24 +
       shatterBonus +
+      (zone === 'helm' ? helmShatterBonus : 0) +
       (speed - 1.0) * 0.28 +
       (couchedQuality > 1.0 ? 0.18 : 0) +
       (zone === 'shield' ? 0.1 : 0);
-    const shatterChance = Math.max(
-      0.08,
-      Math.min(0.88, rawShatter * (1 - guardMitigation * 0.65) * (1 - defenderArmorResist * 0.35))
-    );
+    const shatterChance =
+      guarded && defenderGuardBlocksShatter
+        ? 0
+        : Math.max(
+            0.05,
+            Math.min(
+              0.9,
+              rawShatter *
+                (1 - guardMitigation * 0.65) *
+                (1 - defenderArmorResist * 0.35) *
+                (1 - defenderShatterReduce)
+            )
+          );
     const shattered = Math.random() < shatterChance;
 
     const totalPoints = basePoints + (shattered ? 2 : 0);
@@ -793,20 +837,20 @@ class JoustGame {
     const p = s.player;
     const f = s.foe;
     const opp = this.getSelectedOpponent();
-    const lance = getEquippedItem(this.save, 'lance');
-    const armor = getEquippedItem(this.save, 'armor');
-    const shield = getEquippedItem(this.save, 'shield');
+    const loadout = computeLoadoutStats(this.save);
+    const highSpeedBonus = p.speed * 26 >= 30 ? loadout.highSpeedPowerBonus : 0;
 
     const pOutcome = this.evaluateStrike({
       aim: s.effectiveAimY,
       speed: p.speed,
-      power: lance.power,
-      shatterBonus: lance.shatterBonus,
+      power: loadout.power + highSpeedBonus,
+      shatterBonus: loadout.shatterBonus,
+      helmShatterBonus: loadout.helmShatterBonus,
       couchedQuality: p.couched ? p.strikeQuality : 0.85,
       defenderGuard: f.guard,
       defenderArmorResist: opp.armorResist,
       defenderGuardPower: opp.guardPower,
-      skill: 0.75 + lance.precision * 0.15,
+      skill: 0.75 + loadout.precision * 0.15,
     });
 
     const fOutcome = this.evaluateStrike({
@@ -816,8 +860,10 @@ class JoustGame {
       shatterBonus: (opp.tier - 1) * 0.08,
       couchedQuality: 0.92 + opp.skill * 0.14,
       defenderGuard: p.guard,
-      defenderArmorResist: armor.armorResist,
-      defenderGuardPower: shield.guardPower,
+      defenderArmorResist: loadout.armorResist,
+      defenderGuardPower: loadout.guardPower,
+      defenderShatterReduce: loadout.enemyShatterReduce,
+      defenderGuardBlocksShatter: loadout.guardBlocksShatter,
       skill: opp.skill,
     });
 
@@ -833,7 +879,12 @@ class JoustGame {
       f.lanceBroken = true;
     }
 
-    f.poise = Math.max(0, f.poise - pOutcome.poiseDamage);
+    const recoilDmg = fOutcome.guarded && loadout.guardRecoil > 0 ? loadout.guardRecoil : 0;
+    if (recoilDmg > 0) {
+      pOutcome.label += ` • Counter-Jolt (+${recoilDmg} Poise dmg)`;
+    }
+
+    f.poise = Math.max(0, f.poise - pOutcome.poiseDamage - recoilDmg);
     p.poise = Math.max(0, p.poise - fOutcome.poiseDamage);
 
     // Check Unhorsing!
@@ -962,14 +1013,15 @@ class JoustGame {
 
     const prevRank = getRankForRenown(this.save.renown).current;
 
-    // Calculate rewards
+    // Calculate rewards (with Spurs/Favor & Lance perks)
+    const loadout = computeLoadoutStats(this.save);
     const baseFlorins = playerWon ? opp.rewardFlorins : Math.round(opp.rewardFlorins * 0.35);
-    const bonusFlorins = p.brokenCount * 15 + (f.unhorsed ? 40 : 0);
-    const totalFlorins = baseFlorins + bonusFlorins;
+    const bonusFlorins = p.brokenCount * (15 + loadout.brokenLanceGold) + (f.unhorsed ? 40 : 0);
+    const totalFlorins = Math.round((baseFlorins + bonusFlorins) * loadout.florinMult);
 
     const baseRenown = playerWon ? opp.rewardRenown : Math.round(opp.rewardRenown * 0.3);
     const bonusRenown = p.brokenCount * 12 + Math.max(0, p.score) * 5;
-    const totalRenown = baseRenown + bonusRenown;
+    const totalRenown = Math.round((baseRenown + bonusRenown) * loadout.renownMult);
 
     this.save.florins += totalFlorins;
     this.save.renown += totalRenown;
@@ -1199,12 +1251,11 @@ class JoustGame {
   }
 
   renderOpponentGrid() {
-    const lance = getEquippedItem(this.save, 'lance');
-    const armor = getEquippedItem(this.save, 'armor');
-    const shield = getEquippedItem(this.save, 'shield');
-    const steed = getEquippedItem(this.save, 'steed');
+    const loadout = computeLoadoutStats(this.save);
+    const { lance, armor, shield, steed, spurs } = loadout.items;
+    const fmt = (item) => `${item.name}${item.level > 1 ? ` +${item.level - 1}` : ''}`;
 
-    this.el.equippedSummary.textContent = `Equipped: ${lance.name} • ${armor.name} • ${shield.name} • ${steed.name}`;
+    this.el.equippedSummary.textContent = `Loadout: ${fmt(lance)} • ${fmt(armor)} • ${fmt(shield)} • ${fmt(steed)} • ${fmt(spurs)} (Force ${Math.round(loadout.power * 100)}%, Poise ${loadout.poiseMax})`;
 
     this.el.opponentGrid.innerHTML = '';
     for (const opp of OPPONENTS) {
@@ -1237,29 +1288,73 @@ class JoustGame {
 
   renderArmory() {
     this.el.armoryFlorins.textContent = String(this.save.florins);
+    const loadout = computeLoadoutStats(this.save);
+
+    const perksHtml = loadout.perks.length
+      ? `<div class="loadout-perks">${loadout.perks
+          .map((pk) => `<span class="perk-chip"><strong>${this.escapeHtml(pk.name)}:</strong> ${this.escapeHtml(pk.desc)}</span>`)
+          .join('')}</div>`
+      : '';
+
+    this.el.armoryLoadoutSummary.innerHTML = `
+      <h2 class="loadout-summary-title">Active Knight Bonuses</h2>
+      <div class="loadout-stat-grid">
+        <div class="loadout-stat-box"><span>Impact Force</span><strong>${Math.round(loadout.power * 100)}%</strong></div>
+        <div class="loadout-stat-box"><span>Shatter Bonus</span><strong>+${Math.round(loadout.shatterBonus * 100)}%</strong></div>
+        <div class="loadout-stat-box"><span>Max Poise</span><strong>${loadout.poiseMax}</strong></div>
+        <div class="loadout-stat-box"><span>Guard Block</span><strong>${Math.round(loadout.guardPower * 100)}%</strong></div>
+        <div class="loadout-stat-box"><span>Charge Speed</span><strong>${Math.round(loadout.topSpeed * 100)}%</strong></div>
+        <div class="loadout-stat-box"><span>Aim Steadiness</span><strong>${Math.round(loadout.steadiness * loadout.precision * 100)}%</strong></div>
+      </div>
+      ${perksHtml}
+    `;
+
     this.el.armoryContent.innerHTML = '';
 
     for (const [catKey, category] of Object.entries(EQUIPMENT_CATALOG)) {
       const section = document.createElement('section');
       section.className = 'armory-category';
-      const heading = document.createElement('h2');
-      heading.textContent = category.label;
-      section.appendChild(heading);
+
+      const head = document.createElement('div');
+      head.className = 'armory-category-head';
+      head.innerHTML = `
+        <h2>${this.escapeHtml(category.label)}</h2>
+        <span class="cat-upgrade-note">Tempering: ${this.escapeHtml(category.upgradeSummary)}</span>
+      `;
+      section.appendChild(head);
 
       const grid = document.createElement('div');
       grid.className = 'armory-items';
 
       for (const item of category.items) {
-        const owned = this.save.owned[catKey].includes(item.id);
+        const ownedList = this.save.owned[catKey] || [];
+        const owned = ownedList.includes(item.id);
         const equipped = this.save.equipped[catKey] === item.id;
-        const canAfford = this.save.florins >= item.cost;
+        const level = owned ? getItemUpgradeLevel(this.save, item.id) : 1;
+        const eff = getEffectiveItem(catKey, item, level);
+        const pills = getItemBonusPills(catKey, eff);
+        const upgradeCost = owned ? getUpgradeCost(item, level) : 0;
 
         const card = document.createElement('div');
         card.className = `armory-card${equipped ? ' is-equipped' : ''}`;
         card.innerHTML = `
-          <h3>${this.escapeHtml(item.name)}</h3>
+          <div class="armory-card-head">
+            <h3>${this.escapeHtml(item.name)}</h3>
+            ${owned ? `<span class="lv-badge">Lv ${level}/${MAX_UPGRADE_LEVEL}</span>` : ''}
+          </div>
+          <div class="bonus-pill-list">
+            ${pills.map((p) => `<span class="bonus-pill">${this.escapeHtml(p)}</span>`).join('')}
+          </div>
+          ${
+            item.perk
+              ? `<p class="perk-badge"><strong>${this.escapeHtml(item.perk.name)}:</strong> ${this.escapeHtml(item.perk.desc)}</p>`
+              : ''
+          }
           <p class="armory-stat">${this.escapeHtml(item.desc)}</p>
         `;
+
+        const actions = document.createElement('div');
+        actions.className = 'armory-card-actions';
 
         const actionBtn = document.createElement('button');
         actionBtn.type = 'button';
@@ -1279,20 +1374,48 @@ class JoustGame {
           });
         } else {
           actionBtn.textContent = `Buy (${item.cost} Florins)`;
-          actionBtn.disabled = !canAfford;
+          actionBtn.disabled = this.save.florins < item.cost;
           actionBtn.addEventListener('click', () => {
             if (this.save.florins < item.cost) return;
             this.save.florins -= item.cost;
+            if (!this.save.owned[catKey]) this.save.owned[catKey] = [];
             this.save.owned[catKey].push(item.id);
             this.save.equipped[catKey] = item.id;
+            this.save.upgrades[item.id] = 1;
             persistSave(this.save);
             this.syncKnightsAppearance();
             this.renderArmory();
             this.refreshAllUI();
           });
         }
+        actions.appendChild(actionBtn);
 
-        card.appendChild(actionBtn);
+        // Blacksmith Tempering upgrade button for owned items
+        if (owned) {
+          const temperBtn = document.createElement('button');
+          temperBtn.type = 'button';
+          temperBtn.className = 'btn btn-temper';
+          if (level >= MAX_UPGRADE_LEVEL) {
+            temperBtn.textContent = 'Masterwork (Max Lv)';
+            temperBtn.disabled = true;
+          } else {
+            temperBtn.textContent = `Temper to Lv ${level + 1} (${upgradeCost} Fl)`;
+            temperBtn.disabled = this.save.florins < upgradeCost;
+            temperBtn.addEventListener('click', () => {
+              if (this.save.florins < upgradeCost) return;
+              this.save.florins -= upgradeCost;
+              this.save.upgrades[item.id] = level + 1;
+              persistSave(this.save);
+              sound.playSpur();
+              this.syncKnightsAppearance();
+              this.renderArmory();
+              this.refreshAllUI();
+            });
+          }
+          actions.appendChild(temperBtn);
+        }
+
+        card.appendChild(actions);
         grid.appendChild(card);
       }
 

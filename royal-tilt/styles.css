@@ -844,31 +844,103 @@ dialog::backdrop {
   font-size: 0.9rem;
 }
 
-/* Armory Grid */
+/* Armory Loadout Summary & Grid */
+.loadout-summary {
+  background: #17120e;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.loadout-summary-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: var(--accent-gold);
+}
+
+.loadout-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 0.45rem;
+}
+
+.loadout-stat-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-oak);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.5rem;
+}
+
+.loadout-stat-box span {
+  display: block;
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.loadout-stat-box strong {
+  font-size: 0.96rem;
+  color: var(--text-main);
+}
+
+.loadout-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.perk-chip {
+  font-size: 0.74rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(229, 183, 77, 0.14);
+  border: 1px solid rgba(229, 183, 77, 0.45);
+  color: #f6dc93;
+}
+
 .armory-categories {
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
+  gap: 1.05rem;
+}
+
+.armory-category-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-block-end: 0.45rem;
 }
 
 .armory-category h2 {
-  margin: 0 0 0.45rem;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: 1.02rem;
+  font-size: 1.04rem;
   color: var(--accent-gold);
+}
+
+.cat-upgrade-note {
+  font-size: 0.74rem;
+  color: var(--text-muted);
 }
 
 .armory-items {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 0.55rem;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 0.6rem;
 }
 
 .armory-card {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  padding: 0.65rem;
+  gap: 0.4rem;
+  padding: 0.7rem;
   background: var(--bg-elevated);
   border: 1px solid var(--border-oak);
   border-radius: var(--radius-sm);
@@ -877,18 +949,83 @@ dialog::backdrop {
 .armory-card.is-equipped {
   border-color: var(--accent-gold);
   background: #33271a;
+  box-shadow: inset 0 0 0 1px rgba(229, 183, 77, 0.35);
+}
+
+.armory-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4rem;
 }
 
 .armory-card h3 {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.lv-badge {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.4rem;
+  border-radius: 999px;
+  background: #17120e;
+  border: 1px solid var(--border-gold);
+  color: var(--accent-gold);
+}
+
+.bonus-pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.bonus-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.42rem;
+  border-radius: 4px;
+  background: #1a241d;
+  border: 1px solid #3c694a;
+  color: #a7ebb8;
+}
+
+.perk-badge {
+  margin: 0;
+  font-size: 0.74rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: 4px;
+  background: rgba(229, 183, 77, 0.1);
+  border-inline-start: 3px solid var(--accent-gold);
+  color: #f3dba0;
 }
 
 .armory-stat {
   margin: 0;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   flex: 1;
+}
+
+.armory-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-block-start: 0.15rem;
+}
+
+.btn-temper {
+  background: linear-gradient(180deg, #5e4422, #432f15);
+  border-color: var(--border-gold);
+  color: #ffefc2;
+  font-size: 0.8rem;
+  min-block-size: 34px;
+}
+
+.btn-temper:hover:not(:disabled) {
+  background: linear-gradient(180deg, #74552a, #543b1b);
 }
 
 /* Heraldry Form */
