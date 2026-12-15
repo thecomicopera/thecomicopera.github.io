@@ -123,14 +123,20 @@
         <!-- Lobby overlay shown before starting a bout -->
         <div class="arena-overlay" id="lobby-overlay">
           <div class="parchment-panel">
-            <p class="eyebrow">Select Your Tournament Lists</p>
-            <h2>Choose a Challenger</h2>
+            <p class="eyebrow" id="lobby-eyebrow">Multi-Tournament Campaign</p>
+            <h2 id="lobby-title">Select a Tournament Arena</h2>
+            <div class="bracket-strip" id="tournament-bracket-strip" hidden></div>
             <div class="opponent-grid" id="opponent-grid" role="list"></div>
             <div class="lobby-footer">
               <div class="equipped-summary" id="equipped-summary"></div>
-              <button type="button" class="btn btn-primary btn-lg" id="start-bout-btn">
-                Sound the Horns — Begin Joust
-              </button>
+              <div class="lobby-cta-group">
+                <button type="button" class="btn btn-secondary" id="abandon-run-btn" hidden>
+                  Abandon Run
+                </button>
+                <button type="button" class="btn btn-primary btn-lg" id="start-bout-btn">
+                  Enter Tournament — Round 1 of 6
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -328,12 +334,12 @@
       <div class="dialog-actions">
         <button type="button" class="btn btn-secondary" id="result-armory-btn">Visit Armory</button>
         <form method="dialog">
-          <button type="submit" class="btn btn-primary" autofocus>Return to Lists</button>
+          <button type="submit" class="btn btn-primary" id="result-continue-btn" autofocus>Return to Campaign</button>
         </form>
       </div>
     </div>
   </dialog>
 
-  <script type="module" src="./src/game.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

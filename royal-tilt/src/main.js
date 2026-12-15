@@ -1,85 +1,33 @@
+import { CRESTS, PALETTES, getRankForRenown } from './data/heraldry.js';
 import {
-  RANKS,
   MAX_UPGRADE_LEVEL,
   EQUIPMENT_CATALOG,
-  OPPONENTS,
-  CRESTS,
-  PALETTES,
-  getRankForRenown,
   getItemUpgradeLevel,
   getUpgradeCost,
   getEffectiveItem,
   getItemBonusPills,
   computeLoadoutStats,
-} from './data.js';
+} from './data/equipment.js';
+import { getArenaById } from './data/arenas.js';
+import { TOURNAMENTS, getTournamentById } from './data/tournaments.js';
+import { resolveBoonsByIds } from './data/powerups.js';
+import { loadSave, persistSave, createDefaultSave } from './storage.js';
 import { sound } from './audio.js';
-import { JoustRenderer } from './renderer.js';
-
-const STORAGE_KEY = 'royal_tilt_career_v1';
-
-const DEFAULT_SAVE = {
-  knightName: 'Sir Rowan',
-  crest: 'lion',
-  palette: 'azure',
-  florins: 0,
-  renown: 0,
-  unlockedTier: 1,
-  beatenTiers: [],
-  owned: {
-    lance: ['ash'],
-    armor: ['mail'],
-    shield: ['heater'],
-    steed: ['bay'],
-    spurs: ['iron_spurs'],
-  },
-  equipped: {
-    lance: 'ash',
-    armor: 'mail',
-    shield: 'heater',
-    steed: 'bay',
-    spurs: 'iron_spurs',
-  },
-  upgrades: {},
-  stats: {
-    bouts: 0,
-    wins: 0,
-    brokenLances: 0,
-    unhorsings: 0,
-  },
-  muted: false,
-};
-
-function loadSave() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(DEFAULT_SAVE);
-    const parsed = JSON.parse(raw);
-    return {
-      ...structuredClone(DEFAULT_SAVE),
-      ...parsed,
-      owned: { ...DEFAULT_SAVE.owned, ...(parsed.owned || {}) },
-      equipped: { ...DEFAULT_SAVE.equipped, ...(parsed.equipped || {}) },
-      upgrades: { ...(parsed.upgrades || {}) },
-      stats: { ...DEFAULT_SAVE.stats, ...(parsed.stats || {}) },
-    };
-  } catch {
-    return structuredClone(DEFAULT_SAVE);
-  }
-}
-
-function persistSave(save) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
-  } catch {
-    // Ignore storage quota errors gracefully
-  }
-}
-
-function getEquippedItem(save, category) {
-  const list = EQUIPMENT_CATALOG[category].items;
-  const id = save.equipped[category];
-  return list.find((item) => item.id === id) || list[0];
-}
+import { JoustRenderer } from './render/renderer.js';
+import {
+  stepChargePhysics,
+  isInStrikeWindow,
+  getTimeToImpact,
+} from './engine/physics.js';
+import { initFoeCourse, updateFoeAI } from './engine/ai.js';
+import { evaluateStrike } from './engine/combat.js';
+import {
+  startTournamentRun,
+  getActiveTournament,
+  getCurrentRoundOpponent,
+  recordRoundOutcome,
+  abandonTournamentRun,
+} from './engine/tournament.js';
 
 function getPalette(save) {
   return PALETTES.find((p) => p.id === save.palette) || PALETTES[0];
@@ -88,11 +36,12 @@ function getPalette(save) {
 class JoustGame {
   constructor() {
     this.save = loadSave();
+    persistSave(this.save);
     sound.setMuted(this.save.muted);
 
     this.canvas = document.getElementById('joust-canvas');
     this.renderer = new JoustRenderer(this.canvas);
-    this.selectedOpponentId = OPPONENTS[Math.min(this.save.unlockedTier - 1, OPPONENTS.length - 1)].id;
+    this.selectedTournamentId = this.save.activeRun?.tournamentId || TOURNAMENTS[0].id;
 
     this.keys = new Set();
     this.lastFrame = performance.now();
@@ -125,9 +74,13 @@ class JoustGame {
       hudPass: document.getElementById('hud-pass'),
       hudPhaseHint: document.getElementById('hud-phase-hint'),
       lobbyOverlay: document.getElementById('lobby-overlay'),
+      lobbyEyebrow: document.getElementById('lobby-eyebrow'),
+      lobbyTitle: document.getElementById('lobby-title'),
+      tournamentBracketStrip: document.getElementById('tournament-bracket-strip'),
       opponentGrid: document.getElementById('opponent-grid'),
       equippedSummary: document.getElementById('equipped-summary'),
       startBoutBtn: document.getElementById('start-bout-btn'),
+      abandonRunBtn: document.getElementById('abandon-run-btn'),
       passBanner: document.getElementById('pass-banner'),
       bannerPassTitle: document.getElementById('banner-pass-title'),
       bannerHeadline: document.getElementById('banner-headline'),
@@ -166,11 +119,11 @@ class JoustGame {
       resultScoreboard: document.getElementById('result-scoreboard'),
       resultRewards: document.getElementById('result-rewards'),
       resultArmoryBtn: document.getElementById('result-armory-btn'),
+      resultContinueBtn: document.getElementById('result-continue-btn'),
     };
   }
 
   setupDialogFallbacks() {
-    // Progressive enhancement fallback for browsers lacking <dialog closedby="any">
     if (!('closedBy' in HTMLDialogElement.prototype)) {
       const isOutside = (e, dialog) => {
         const r = dialog.getBoundingClientRect();
@@ -195,7 +148,15 @@ class JoustGame {
   }
 
   bindEvents() {
-    this.el.startBoutBtn.addEventListener('click', () => this.startBout());
+    this.el.startBoutBtn.addEventListener('click', () => this.handleStartOrContinue());
+    this.el.abandonRunBtn.addEventListener('click', () => {
+      if (this.save.activeRun && window.confirm('Abandon your current tournament run? Earned Florins and Renown are kept.')) {
+        abandonTournamentRun(this.save);
+        persistSave(this.save);
+        this.resetArenaToIdle();
+        this.refreshAllUI();
+      }
+    });
     this.el.nextPassBtn.addEventListener('click', () => this.startNextCourse());
     this.el.spurStrikeBtn.addEventListener('click', () => this.handleActionTrigger());
 
@@ -335,10 +296,10 @@ class JoustGame {
     });
 
     this.el.resetProgressBtn.addEventListener('click', () => {
-      if (window.confirm('Reset all Florins, Renown, unlocked challengers, and Armory upgrades?')) {
-        this.save = structuredClone(DEFAULT_SAVE);
+      if (window.confirm('Reset all Florins, Renown, tournament progress, and Armory upgrades?')) {
+        this.save = createDefaultSave();
         persistSave(this.save);
-        this.selectedOpponentId = OPPONENTS[0].id;
+        this.selectedTournamentId = TOURNAMENTS[0].id;
         this.resetArenaToIdle();
         this.refreshAllUI();
         this.el.manualDialog.close();
@@ -356,18 +317,34 @@ class JoustGame {
     this.el.srAnnouncer.textContent = text;
   }
 
-  getSelectedOpponent() {
-    return OPPONENTS.find((o) => o.id === this.selectedOpponentId) || OPPONENTS[0];
+  getActiveBoons() {
+    return resolveBoonsByIds(this.save.activeRun?.boons || []);
+  }
+
+  getLoadout() {
+    return computeLoadoutStats(this.save, this.getActiveBoons());
+  }
+
+  getCurrentTournament() {
+    return getActiveTournament(this.save, this.selectedTournamentId);
+  }
+
+  getCurrentOpponent() {
+    const opp = getCurrentRoundOpponent(this.save, this.selectedTournamentId);
+    return opp || TOURNAMENTS[0].opponents[0];
   }
 
   resetArenaToIdle() {
-    const opp = this.getSelectedOpponent();
+    const tourney = this.getCurrentTournament();
+    const arena = getArenaById(tourney.arenaId);
+    const opp = this.getCurrentOpponent();
     const palette = getPalette(this.save);
-    const loadout = computeLoadoutStats(this.save);
+    const loadout = this.getLoadout();
     const { lance, armor, steed } = loadout.items;
 
     this.state = {
       phase: 'lobby',
+      arena,
       time: 0,
       scroll: 0,
       cadencePhase: 0,
@@ -378,7 +355,8 @@ class JoustGame {
       postImpactTimer: 0,
       impactResolved: false,
       effectiveAimY: 0,
-      strikeWindowMax: 285 + loadout.strikeWindowBonus,
+      envAimOffset: 0,
+      inStrikeWindow: false,
       beatMin: Math.max(0.16, 0.34 - loadout.spurWindowBonus),
       beatMax: Math.min(0.84, 0.68 + loadout.spurWindowBonus),
       courseNumber: 0,
@@ -390,7 +368,9 @@ class JoustGame {
       player: {
         x: 130,
         y: 326,
+        hopY: 0,
         speed: 0,
+        targetSpeed: 0,
         gallopPhase: 0,
         aimY: 0,
         guard: 'mid',
@@ -418,7 +398,9 @@ class JoustGame {
       foe: {
         x: 990,
         y: 276,
+        hopY: 0,
         speed: 0,
+        targetSpeed: 0,
         gallopPhase: 0,
         aimY: 0,
         targetAimY: 0,
@@ -437,9 +419,9 @@ class JoustGame {
         secondaryColor: opp.colors.secondary,
         horseColor: opp.colors.horse,
         crest: opp.crest,
-        lanceTier: Math.min(3, Math.floor(opp.tier / 2) + (opp.tier >= 4 ? 1 : 0)),
-        armorTier: Math.min(3, opp.tier - 1),
-        steedTier: Math.min(3, Math.floor(opp.tier / 2) + 1),
+        lanceTier: Math.min(3, Math.floor((opp.round || 1) / 2)),
+        armorTier: Math.min(3, Math.floor((opp.round || 1) / 2)),
+        steedTier: Math.min(3, Math.floor((opp.round || 1) / 2)),
       },
     };
     this.setPlayerAim(0);
@@ -448,7 +430,7 @@ class JoustGame {
 
   syncKnightsAppearance() {
     const palette = getPalette(this.save);
-    const loadout = computeLoadoutStats(this.save);
+    const loadout = this.getLoadout();
     const { lance, armor, steed } = loadout.items;
     const p = this.state.player;
     p.primaryColor = palette.primary;
@@ -457,13 +439,22 @@ class JoustGame {
     p.lanceTier = lance.tier;
     p.armorTier = armor.tier;
     p.steedTier = steed.tier;
-    this.state.strikeWindowMax = 285 + loadout.strikeWindowBonus;
     this.state.beatMin = Math.max(0.16, 0.34 - loadout.spurWindowBonus);
     this.state.beatMax = Math.min(0.84, 0.68 + loadout.spurWindowBonus);
     if (this.state.phase === 'lobby') {
       p.poiseMax = loadout.poiseMax;
       p.poise = loadout.poiseMax;
     }
+  }
+
+  handleStartOrContinue() {
+    if (!this.save.activeRun) {
+      const tourney = getTournamentById(this.selectedTournamentId);
+      if (!tourney.playable) return;
+      startTournamentRun(this.save, tourney.id);
+      persistSave(this.save);
+    }
+    this.startBout();
   }
 
   startBout() {
@@ -477,14 +468,15 @@ class JoustGame {
   }
 
   startNextCourse() {
-    const opp = this.getSelectedOpponent();
-    const loadout = computeLoadoutStats(this.save);
+    const opp = this.getCurrentOpponent();
+    const loadout = this.getLoadout();
 
     this.el.passBanner.hidden = true;
     this.state.courseNumber += 1;
     this.state.phase = 'charge';
     this.canvas.classList.add('is-charging');
     this.state.impactResolved = false;
+    this.state.inStrikeWindow = false;
     this.state.timeScale = 1;
     this.state.slowMoTimer = 0;
     this.state.postImpactTimer = 0;
@@ -493,13 +485,14 @@ class JoustGame {
     this.state.cadencePhase = 0;
     this.state.particles = [];
     this.state.callouts = [];
-    this.state.strikeWindowMax = 285 + loadout.strikeWindowBonus;
     this.state.beatMin = Math.max(0.16, 0.34 - loadout.spurWindowBonus);
     this.state.beatMax = Math.min(0.84, 0.68 + loadout.spurWindowBonus);
 
     const p = this.state.player;
     p.x = 105;
+    p.hopY = 0;
     p.speed = 0.72 * loadout.topSpeed;
+    p.targetSpeed = p.speed;
     if (this.state.courseNumber > 1 && loadout.coursePoiseRegen > 0 && p.poise < p.poiseMax) {
       p.poise = Math.min(p.poiseMax, p.poise + loadout.coursePoiseRegen);
       this.addCallout(p.x + 20, p.y - 90, `+${loadout.coursePoiseRegen} POISE`, '#9be6ff');
@@ -514,27 +507,12 @@ class JoustGame {
     p.riderOffsetY = 0;
     p.riderTilt = 0;
 
-    const f = this.state.foe;
-    f.x = 1015;
-    f.speed = 0.76 * opp.speed;
-    f.lanceBroken = false;
-    f.unhorsed = false;
-    f.riderOffsetX = 0;
-    f.riderOffsetY = 0;
-    f.riderTilt = 0;
-    f.feinted = false;
-
-    // Choose AI target and initial guard for this pass
-    const preferred = opp.preferredTargets[(this.state.courseNumber - 1) % opp.preferredTargets.length];
-    const targetChoice = Math.random() < 0.7 ? preferred : ['helm', 'shield', 'torso'][Math.floor(Math.random() * 3)];
-    f.targetAimY = targetChoice === 'helm' ? -0.6 : targetChoice === 'torso' ? 0.44 : 0.0;
-    f.aimY = f.targetAimY;
-    f.guard = Math.random() < 0.48 ? 'high' : 'mid';
+    initFoeCourse(this.state.foe, opp, this.state.courseNumber);
 
     sound.playHorn();
     this.updateMatchHUD();
     this.announce(
-      `Course ${this.state.courseNumber} begins against ${opp.name}. Challenger guards ${f.guard}.`
+      `Round ${opp.round}, Course ${this.state.courseNumber} begins against ${opp.name}. Challenger guards ${this.state.foe.guard}.`
     );
   }
 
@@ -560,15 +538,14 @@ class JoustGame {
     if (this.state.phase !== 'charge' || this.state.impactResolved) return;
     const p = this.state.player;
     const f = this.state.foe;
-    const loadout = computeLoadoutStats(this.save);
-    const dist = f.x - p.x;
+    const loadout = this.getLoadout();
 
-    // Strike window close to crossing
-    if (dist < this.state.strikeWindowMax && dist > 95) {
+    // Time-to-impact Strike Window
+    if (isInStrikeWindow(this.state, loadout.strikeWindowSec)) {
       if (!p.couched) {
+        const ttc = getTimeToImpact(p, f);
         p.couched = true;
-        // Closer to ideal crossing yields higher strike quality
-        p.strikeQuality = dist >= 130 && dist <= 235 + loadout.strikeWindowBonus * 0.5 ? 1.14 : 0.96;
+        p.strikeQuality = ttc >= 0.1 && ttc <= 0.34 ? 1.14 : 0.96;
         sound.playSpur();
         this.haptic(18);
         this.addCallout(p.x + 25, p.y - 82, 'LANCE COUCHED!', '#ffd56b');
@@ -582,14 +559,14 @@ class JoustGame {
 
     const pulse = (Math.sin(this.state.cadencePhase) + 1) * 0.5;
     if (pulse >= this.state.beatMin && pulse <= this.state.beatMax) {
-      p.speed = Math.min(1.52 * loadout.topSpeed, p.speed + loadout.spurBoost);
+      p.targetSpeed = Math.min(1.52 * loadout.topSpeed, p.targetSpeed + loadout.spurBoost);
       p.wobbleBoost = Math.max(0, p.wobbleBoost - 0.05);
       sound.playSpur();
       this.haptic(10);
       this.spawnDust(p.x - 24, p.y + 38, 5, '#d5b98e');
       this.addCallout(p.x, p.y - 78, 'CLEAN SPUR!', '#88e39c');
     } else {
-      p.speed = Math.min(1.32 * loadout.topSpeed, p.speed + 0.04);
+      p.targetSpeed = Math.min(1.32 * loadout.topSpeed, p.targetSpeed + 0.04);
       p.wobbleBoost = Math.min(0.28, p.wobbleBoost + 0.09);
       this.addCallout(p.x, p.y - 78, 'OFF BEAT', '#f0a27a');
     }
@@ -608,7 +585,6 @@ class JoustGame {
   update(rawDt) {
     const s = this.state;
 
-    // Slow motion decay on impact
     if (s.slowMoTimer > 0) {
       s.slowMoTimer -= rawDt;
       if (s.slowMoTimer <= 0) {
@@ -630,10 +606,9 @@ class JoustGame {
 
     const p = s.player;
     const f = s.foe;
-    const loadout = computeLoadoutStats(this.save);
-    const opp = this.getSelectedOpponent();
+    const loadout = this.getLoadout();
+    const opp = this.getCurrentOpponent();
 
-    // Keyboard continuous aim adjustment
     if (s.phase === 'charge' && !s.impactResolved) {
       let aimDelta = 0;
       if (this.keys.has('w') || this.keys.has('arrowup')) aimDelta -= 1.35 * rawDt;
@@ -643,19 +618,12 @@ class JoustGame {
       }
     }
 
-    p.spurCooldown = Math.max(0, p.spurCooldown - rawDt);
-    p.wobbleBoost = Math.max(0, p.wobbleBoost - rawDt * 0.16);
+    const { crossed } = stepChargePhysics(s, loadout, opp, s.arena, rawDt, dt);
+    updateFoeAI(s, opp, dt, (x, y, text, color) => this.addCallout(x, y, text, color));
 
-    // Cadence oscillation & gentle natural acceleration
-    s.cadencePhase += rawDt * (5.2 + p.speed * 1.4);
-    if (!s.impactResolved) {
-      p.speed = Math.min(1.22 * loadout.topSpeed, Math.max(p.speed, 0.82 * loadout.topSpeed) + dt * 0.14);
-      f.speed = Math.min(1.26 * opp.speed, f.speed + dt * 0.16);
-    }
-
-    // Mirror beat & strike window feedback onto the action button for thumb play
-    const distNow = f.x - p.x;
-    const inStrike = s.phase === 'charge' && !s.impactResolved && distNow < s.strikeWindowMax && distNow > 95;
+    // Mirror TTC Strike Window & beat onto action button & renderer state
+    const inStrike = isInStrikeWindow(s, loadout.strikeWindowSec);
+    s.inStrikeWindow = inStrike;
     const pulseNow = (Math.sin(s.cadencePhase) + 1) * 0.5;
     const inBeat = s.phase === 'charge' && !s.impactResolved && !inStrike && pulseNow >= s.beatMin && pulseNow <= s.beatMax;
     this.el.spurStrikeBtn.classList.toggle('is-strike-window', inStrike && !p.couched);
@@ -668,36 +636,6 @@ class JoustGame {
       this.el.spurStrikeBtn.textContent = 'Spur & Couch Lance';
     }
 
-    // Effective aim with subtle horse gallop sway
-    const swayAmp = (0.14 / (loadout.steadiness * loadout.precision)) + p.wobbleBoost;
-    s.effectiveAimY = Math.max(
-      -0.95,
-      Math.min(0.92, p.aimY + Math.sin(s.time * 7.5) * swayAmp)
-    );
-
-    // AI feint at mid-range for higher-tier opponents
-    const dist = f.x - p.x;
-    if (!s.impactResolved && !f.feinted && opp.tier >= 3 && dist < 440) {
-      f.feinted = true;
-      if (Math.random() < opp.skill * 0.65) {
-        f.guard = p.aimY < -0.25 ? 'high' : 'mid';
-      }
-      if (opp.tier >= 4 && Math.random() < 0.5) {
-        f.targetAimY = Math.random() < 0.5 ? -0.6 : 0.0;
-      }
-    }
-    f.aimY += (f.targetAimY - f.aimY) * Math.min(1, dt * 6);
-
-    // Advance horses horizontally
-    const pxPerSec = 250;
-    p.x += p.speed * pxPerSec * dt;
-    f.x -= f.speed * pxPerSec * dt;
-    s.scroll += (p.speed + f.speed) * 100 * dt;
-
-    p.gallopPhase += p.speed * 12 * dt;
-    f.gallopPhase += f.speed * 12 * dt;
-
-    // Periodic hoofbeats & dust
     this.hoofTimer -= dt;
     if (this.hoofTimer <= 0 && !s.impactResolved) {
       this.hoofTimer = 0.22;
@@ -706,24 +644,10 @@ class JoustGame {
       this.spawnDust(f.x + 28, f.y + 38, 2, '#9e7d53');
     }
 
-    // Unhorsed rider tumble physics
-    if (p.unhorsed) {
-      p.riderOffsetX -= 95 * dt;
-      p.riderOffsetY += 65 * dt;
-      p.riderTilt -= 2.8 * dt;
-    }
-    if (f.unhorsed) {
-      f.riderOffsetX -= 95 * dt;
-      f.riderOffsetY += 65 * dt;
-      f.riderTilt -= 2.8 * dt;
-    }
-
-    // Check impact crossing!
-    if (!s.impactResolved && f.x - p.x <= 122) {
+    if (crossed) {
       this.resolveImpact();
     }
 
-    // Post-impact ride-out
     if (s.impactResolved) {
       s.postImpactTimer += rawDt;
       if (s.postImpactTimer >= 1.55) {
@@ -732,99 +656,10 @@ class JoustGame {
     }
   }
 
-  evaluateStrike({
-    aim,
-    speed,
-    power,
-    shatterBonus,
-    helmShatterBonus = 0,
-    couchedQuality,
-    defenderGuard,
-    defenderArmorResist,
-    defenderGuardPower,
-    defenderShatterReduce = 0,
-    defenderGuardBlocksShatter = false,
-    skill,
-  }) {
-    if (aim > 0.72) {
-      return {
-        zone: 'foul',
-        points: -1,
-        shattered: false,
-        poiseDamage: 0,
-        label: 'Barrier Foul (-1 pt)',
-      };
-    }
-
-    // Determine target zone
-    let zone = 'shield';
-    if (aim < -0.25) zone = 'helm';
-    else if (aim > 0.25) zone = 'torso';
-
-    // Miss check if poorly aligned or low skill
-    const missChance = Math.max(0.03, 0.22 - skill * 0.16);
-    if (Math.random() < missChance) {
-      return {
-        zone: 'miss',
-        points: 0,
-        shattered: false,
-        poiseDamage: 0,
-        label: 'Lance Missed Wide (0 pts)',
-      };
-    }
-
-    const guarded =
-      (defenderGuard === 'high' && zone === 'helm') ||
-      (defenderGuard === 'mid' && (zone === 'shield' || zone === 'torso'));
-
-    const basePoints = zone === 'helm' ? 2 : 1;
-    const guardMitigation = guarded ? defenderGuardPower : 0;
-
-    // Shatter probability: higher when couched cleanly, fast, strong lance, and unguarded!
-    const rawShatter =
-      0.24 +
-      shatterBonus +
-      (zone === 'helm' ? helmShatterBonus : 0) +
-      (speed - 1.0) * 0.28 +
-      (couchedQuality > 1.0 ? 0.18 : 0) +
-      (zone === 'shield' ? 0.1 : 0);
-    const shatterChance =
-      guarded && defenderGuardBlocksShatter
-        ? 0
-        : Math.max(
-            0.05,
-            Math.min(
-              0.9,
-              rawShatter *
-                (1 - guardMitigation * 0.65) *
-                (1 - defenderArmorResist * 0.35) *
-                (1 - defenderShatterReduce)
-            )
-          );
-    const shattered = Math.random() < shatterChance;
-
-    const totalPoints = basePoints + (shattered ? 2 : 0);
-    const basePoiseDmg = (zone === 'helm' ? 42 : 30) * power * speed * couchedQuality * (shattered ? 1.25 : 1.0);
-    const poiseDamage = Math.round(basePoiseDmg * (1 - guardMitigation * 0.72) * (1 - defenderArmorResist));
-
-    const zoneTitle = zone === 'helm' ? 'Helm' : zone === 'torso' ? 'Torso' : 'Shield';
-    const parts = [`Hit on ${zoneTitle} (+${basePoints})`];
-    if (guarded) parts.push('Guarded');
-    if (shattered) parts.push('Broken Lance (+2)');
-
-    return {
-      zone,
-      points: totalPoints,
-      shattered,
-      poiseDamage,
-      guarded,
-      label: parts.join(' • '),
-    };
-  }
-
   resolveImpact() {
     const s = this.state;
     s.impactResolved = true;
+    s.inStrikeWindow = false;
     s.phase = 'impact';
     this.canvas.classList.remove('is-charging');
     this.el.spurStrikeBtn.classList.remove('is-strike-window', 'is-beat');
@@ -836,11 +671,12 @@ class JoustGame {
 
     const p = s.player;
     const f = s.foe;
-    const opp = this.getSelectedOpponent();
-    const loadout = computeLoadoutStats(this.save);
+    const opp = this.getCurrentOpponent();
+    const loadout = this.getLoadout();
     const highSpeedBonus = p.speed * 26 >= 30 ? loadout.highSpeedPowerBonus : 0;
+    const knockbackMult = s.arena.physics.knockbackMult || 1.0;
 
-    const pOutcome = this.evaluateStrike({
+    const pOutcome = evaluateStrike({
       aim: s.effectiveAimY,
       speed: p.speed,
       power: loadout.power + highSpeedBonus,
@@ -850,20 +686,22 @@ class JoustGame {
       defenderGuard: f.guard,
       defenderArmorResist: opp.armorResist,
       defenderGuardPower: opp.guardPower,
+      knockbackMult,
       skill: 0.75 + loadout.precision * 0.15,
     });
 
-    const fOutcome = this.evaluateStrike({
+    const fOutcome = evaluateStrike({
       aim: f.aimY,
       speed: f.speed,
       power: opp.power,
-      shatterBonus: (opp.tier - 1) * 0.08,
+      shatterBonus: Math.max(0, (opp.round - 1) * 0.06),
       couchedQuality: 0.92 + opp.skill * 0.14,
       defenderGuard: p.guard,
       defenderArmorResist: loadout.armorResist,
       defenderGuardPower: loadout.guardPower,
       defenderShatterReduce: loadout.enemyShatterReduce,
       defenderGuardBlocksShatter: loadout.guardBlocksShatter,
+      knockbackMult,
       skill: opp.skill,
     });
 
@@ -887,7 +725,6 @@ class JoustGame {
     f.poise = Math.max(0, f.poise - pOutcome.poiseDamage - recoilDmg);
     p.poise = Math.max(0, p.poise - fOutcome.poiseDamage);
 
-    // Check Unhorsing!
     if (f.poise <= 0) {
       f.unhorsed = true;
       pOutcome.unhorsed = true;
@@ -906,7 +743,6 @@ class JoustGame {
     const clashX = (p.x + f.x) * 0.5;
     const clashY = 278;
 
-    // Visual sparks & splinters
     if (pOutcome.zone !== 'miss' && pOutcome.zone !== 'foul') {
       this.spawnSparks(clashX, clashY - 22, 16);
       if (pOutcome.shattered) this.spawnSplinters(clashX, clashY - 20, 18);
@@ -916,7 +752,6 @@ class JoustGame {
       if (fOutcome.shattered) this.spawnSplinters(clashX, clashY - 10, 16);
     }
 
-    // Floating callouts
     if (pOutcome.unhorsed) {
       this.addCallout(f.x, f.y - 95, 'UNHORSED! +3', '#ffd56b');
     } else if (pOutcome.shattered) {
@@ -972,9 +807,8 @@ class JoustGame {
       s.maxCourses += 1;
     }
 
-    // Show inter-pass summary banner
     s.phase = 'between';
-    const opp = this.getSelectedOpponent();
+    const opp = this.getCurrentOpponent();
     this.el.bannerPassTitle.textContent = s.tieBreaker
       ? `Course ${s.courseNumber} Complete — Tied! Sudden-Death Next`
       : `Course ${s.courseNumber} of ${s.maxCourses} Complete`;
@@ -1000,11 +834,11 @@ class JoustGame {
     const s = this.state;
     const p = s.player;
     const f = s.foe;
-    const opp = this.getSelectedOpponent();
+    const opp = this.getCurrentOpponent();
+    const tourney = this.getCurrentTournament();
 
     s.phase = 'finished';
 
-    // Determine winner: unhorsing overrides points, otherwise higher points, then broken lances
     let playerWon = false;
     if (f.unhorsed && !p.unhorsed) playerWon = true;
     else if (p.unhorsed && !f.unhorsed) playerWon = false;
@@ -1012,28 +846,33 @@ class JoustGame {
     else playerWon = p.brokenCount >= f.brokenCount;
 
     const prevRank = getRankForRenown(this.save.renown).current;
+    const loadout = this.getLoadout();
 
-    // Calculate rewards (with Spurs/Favor & Lance perks)
-    const loadout = computeLoadoutStats(this.save);
     const baseFlorins = playerWon ? opp.rewardFlorins : Math.round(opp.rewardFlorins * 0.35);
     const bonusFlorins = p.brokenCount * (15 + loadout.brokenLanceGold) + (f.unhorsed ? 40 : 0);
-    const totalFlorins = Math.round((baseFlorins + bonusFlorins) * loadout.florinMult);
+    let totalFlorins = Math.round((baseFlorins + bonusFlorins) * loadout.florinMult);
 
     const baseRenown = playerWon ? opp.rewardRenown : Math.round(opp.rewardRenown * 0.3);
     const bonusRenown = p.brokenCount * 12 + Math.max(0, p.score) * 5;
-    const totalRenown = Math.round((baseRenown + bonusRenown) * loadout.renownMult);
+    let totalRenown = Math.round((baseRenown + bonusRenown) * loadout.renownMult);
+
+    const roundResult = recordRoundOutcome(this.save, {
+      playerWon,
+      playerScore: p.score,
+      foeScore: f.score,
+      oppName: opp.name,
+    });
+
+    if (roundResult.tournamentWon) {
+      totalFlorins += tourney.completionBonusFlorins;
+      totalRenown += tourney.completionBonusRenown;
+    }
 
     this.save.florins += totalFlorins;
     this.save.renown += totalRenown;
     this.save.stats.bouts += 1;
     if (playerWon) {
       this.save.stats.wins += 1;
-      if (!this.save.beatenTiers.includes(opp.tier)) {
-        this.save.beatenTiers.push(opp.tier);
-      }
-      if (opp.tier >= this.save.unlockedTier && opp.tier < OPPONENTS.length) {
-        this.save.unlockedTier = opp.tier + 1;
-      }
       sound.playVictory();
     }
     this.save.stats.brokenLances += p.brokenCount;
@@ -1044,10 +883,16 @@ class JoustGame {
     const rankedUp = newRank.id !== prevRank.id;
 
     // Populate result modal
-    this.el.resultEyebrow.textContent = opp.tourney;
-    this.el.resultTitle.textContent = playerWon
-      ? (f.unhorsed ? 'Glorious Unhorsing — Victory!' : 'Victory in the Lists!')
-      : 'Defeat in the Lists';
+    this.el.resultEyebrow.textContent = `${tourney.name} • Round ${opp.round} of ${tourney.opponents.length}`;
+    if (roundResult.tournamentWon) {
+      this.el.resultTitle.textContent = `Tournament Champion — ${tourney.trophyName}!`;
+    } else if (playerWon) {
+      this.el.resultTitle.textContent = f.unhorsed
+        ? `Round ${opp.round} Cleared — Glorious Unhorsing!`
+        : `Round ${opp.round} Victory!`;
+    } else {
+      this.el.resultTitle.textContent = `Eliminated in Round ${opp.round}`;
+    }
 
     const rows = s.courseLog
       .map(
@@ -1084,13 +929,23 @@ class JoustGame {
         <strong>+${totalRenown} Renown</strong>
       </div>
       ${
+        roundResult.tournamentWon
+          ? `<div class="reward-box"><span>Trophy Won!</span><strong>${this.escapeHtml(tourney.trophyName)}</strong></div>`
+          : ''
+      }
+      ${
         rankedUp
           ? `<div class="reward-box"><span>Rank Promoted!</span><strong>${this.escapeHtml(newRank.title)}</strong></div>`
           : ''
       }
     `;
 
-    // Return to lobby behind modal so player is ready for next bout
+    if (this.el.resultContinueBtn) {
+      this.el.resultContinueBtn.textContent = this.save.activeRun
+        ? `Continue to Round ${this.save.activeRun.roundIndex + 1}`
+        : 'Return to Campaign';
+    }
+
     document.body.classList.remove('is-bout-active');
     this.canvas.classList.remove('is-charging');
     this.resetArenaToIdle();
@@ -1201,17 +1056,17 @@ class JoustGame {
       this.el.rankProgress.max = span;
       this.el.rankProgress.value = gained;
     } else {
-      this.el.rankNextLabel.textContent = 'Highest Honor Attained — Grand Marshal';
+      this.el.rankNextLabel.textContent = 'Highest Honor Attained — Star-Marshal';
       this.el.rankPercentLabel.textContent = '100%';
       this.el.rankProgress.max = 100;
       this.el.rankProgress.value = 100;
     }
 
     const st = this.save.stats;
-    this.el.careerRecord.textContent = `Bouts: ${st.bouts} • Wins: ${st.wins} • Lances Broken: ${st.brokenLances} • Unhorsings: ${st.unhorsings}`;
+    this.el.careerRecord.textContent = `Tournaments Won: ${st.tournamentsWon || 0} • Bouts: ${st.bouts} • Wins: ${st.wins} • Lances Broken: ${st.brokenLances} • Unhorsings: ${st.unhorsings}`;
 
     this.updateMuteUI();
-    this.renderOpponentGrid();
+    this.renderLobby();
     this.updateMatchHUD();
   }
 
@@ -1222,12 +1077,13 @@ class JoustGame {
   }
 
   updateMatchHUD() {
-    const opp = this.getSelectedOpponent();
+    const opp = this.getCurrentOpponent();
+    const tourney = this.getCurrentTournament();
     const p = this.state.player;
     const f = this.state.foe;
 
-    this.el.hudFoeName.textContent = opp.name;
-    this.el.hudTourneyName.textContent = opp.tourney;
+    this.el.hudFoeName.textContent = opp.isBoss ? `${opp.name} (Boss)` : opp.name;
+    this.el.hudTourneyName.textContent = `${tourney.name} • R${opp.round}/${tourney.opponents.length || 6}`;
     this.el.hudPlayerScore.textContent = `${p.score} pts`;
     this.el.hudPlayerBroken.textContent = String(p.brokenCount);
     this.el.hudPlayerPoise.style.width = `${Math.max(0, Math.round((p.poise / p.poiseMax) * 100))}%`;
@@ -1237,58 +1093,124 @@ class JoustGame {
     this.el.hudFoePoise.style.width = `${Math.max(0, Math.round((f.poise / f.poiseMax) * 100))}%`;
 
     if (this.state.phase === 'lobby') {
-      this.el.hudPass.textContent = 'Ready';
-      this.el.hudPhaseHint.textContent = 'Select a challenger and Sound the Horns!';
+      this.el.hudPass.textContent = this.save.activeRun
+        ? `Round ${this.save.activeRun.roundIndex + 1} / ${tourney.opponents.length}`
+        : 'Campaign Ready';
+      this.el.hudPhaseHint.textContent = this.save.activeRun
+        ? `Next Challenger: ${opp.name}`
+        : 'Select a Tournament and Sound the Horns!';
     } else {
       this.el.hudPass.textContent = this.state.tieBreaker
         ? `Course ${this.state.courseNumber} (Honor)`
         : `Course ${this.state.courseNumber} / ${this.state.maxCourses}`;
       this.el.hudPhaseHint.textContent =
         this.state.phase === 'charge'
-          ? 'Aim lance, set guard, tap Space to spur & strike!'
+          ? 'Aim lance, set guard, tap Space/Spur on beat!'
           : 'Impact resolved';
     }
   }
 
-  renderOpponentGrid() {
-    const loadout = computeLoadoutStats(this.save);
+  renderLobby() {
+    const loadout = this.getLoadout();
     const { lance, armor, shield, steed, spurs } = loadout.items;
     const fmt = (item) => `${item.name}${item.level > 1 ? ` +${item.level - 1}` : ''}`;
-
     this.el.equippedSummary.textContent = `Loadout: ${fmt(lance)} • ${fmt(armor)} • ${fmt(shield)} • ${fmt(steed)} • ${fmt(spurs)} (Force ${Math.round(loadout.power * 100)}%, Poise ${loadout.poiseMax})`;
 
+    const run = this.save.activeRun;
+    this.el.abandonRunBtn.hidden = !run;
     this.el.opponentGrid.innerHTML = '';
-    for (const opp of OPPONENTS) {
-      const unlocked = opp.tier <= this.save.unlockedTier;
-      const beaten = this.save.beatenTiers.includes(opp.tier);
-      const selected = opp.id === this.selectedOpponentId;
+
+    if (run) {
+      const tourney = getTournamentById(run.tournamentId);
+      const nextOpp = tourney.opponents[run.roundIndex];
+      this.el.lobbyEyebrow.textContent = `${tourney.name} — Active Tournament Run`;
+      this.el.lobbyTitle.textContent = `Round ${run.roundIndex + 1} of ${tourney.opponents.length}: ${nextOpp.name}`;
+
+      // 6-Round Bracket Strip
+      this.el.tournamentBracketStrip.hidden = false;
+      this.el.tournamentBracketStrip.innerHTML = tourney.opponents
+        .map((o, idx) => {
+          const cleared = idx < run.roundIndex;
+          const current = idx === run.roundIndex;
+          return `
+            <div class="bracket-node${cleared ? ' is-cleared' : ''}${current ? ' is-current' : ''}${o.isBoss ? ' is-boss' : ''}">
+              <span class="bracket-round">${o.isBoss ? 'R6 BOSS' : `R${o.round}`}</span>
+              <strong>${this.escapeHtml(o.name.split(' ').slice(0, 2).join(' '))}</strong>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Next challenger spotlight card
+      const card = document.createElement('div');
+      card.className = 'active-round-card';
+      card.innerHTML = `
+        <div class="active-round-meta">
+          <span class="opp-tier">${nextOpp.isBoss ? this.escapeHtml(nextOpp.bossTag) : `Round ${nextOpp.round} • ${this.escapeHtml(nextOpp.title)}`}</span>
+          <strong>${this.escapeHtml(nextOpp.name)}</strong>
+          <p>${this.escapeHtml(nextOpp.blurb)}</p>
+        </div>
+        <div class="active-round-stats">
+          <span>Poise: <strong>${nextOpp.poiseMax}</strong></span>
+          <span>Purse: <strong>${nextOpp.rewardFlorins} Florins</strong></span>
+          <span>Renown: <strong>+${nextOpp.rewardRenown}</strong></span>
+        </div>
+      `;
+      this.el.opponentGrid.appendChild(card);
+
+      this.el.startBoutBtn.disabled = false;
+      this.el.startBoutBtn.textContent = `Ride Round ${run.roundIndex + 1} of ${tourney.opponents.length}`;
+      return;
+    }
+
+    // Campaign Tournament Selector
+    this.el.tournamentBracketStrip.hidden = true;
+    this.el.lobbyEyebrow.textContent = 'Multi-Tournament Campaign';
+    this.el.lobbyTitle.textContent = 'Select a Tournament Arena';
+
+    for (const tourney of TOURNAMENTS) {
+      const arena = getArenaById(tourney.arenaId);
+      const unlocked = tourney.tier <= this.save.unlockedTournament;
+      const completed = this.save.completedTournaments.includes(tourney.tier);
+      const selected = tourney.id === this.selectedTournamentId;
+      const canPlay = unlocked && tourney.playable;
 
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `opponent-card${selected ? ' is-selected' : ''}`;
-      btn.disabled = !unlocked;
+      btn.disabled = !canPlay;
       btn.setAttribute('role', 'listitem');
+
+      let statusText = 'Ready to Enter (6 Rounds)';
+      if (!unlocked) statusText = `Win Tier ${tourney.tier - 1} to unlock`;
+      else if (!tourney.playable) statusText = tourney.phaseLabel || 'Coming Soon';
+      else if (completed) statusText = `Champion • ${tourney.trophyName}`;
+
       btn.innerHTML = `
-        <span class="opp-tier">Tier ${opp.tier} &bull; ${this.escapeHtml(opp.tourney)}</span>
-        <strong class="opp-name">${this.escapeHtml(opp.name)}</strong>
-        <span class="opp-meta">${this.escapeHtml(opp.blurb)}</span>
-        <span class="opp-meta">Purse: ${opp.rewardFlorins} Florins &bull; ${opp.rewardRenown} Renown</span>
-        <span class="opp-status ${unlocked ? '' : 'opp-status--locked'}">
-          ${!unlocked ? `Beat Tier ${opp.tier - 1} to unlock` : beaten ? 'Champion Defeated' : 'Ready to Challenge'}
-        </span>
+        <span class="opp-tier">Tier ${tourney.tier} &bull; ${this.escapeHtml(arena.subtitle)}</span>
+        <strong class="opp-name">${this.escapeHtml(tourney.name)}</strong>
+        <span class="opp-meta">${this.escapeHtml(arena.modifierSummary)}</span>
+        <span class="opp-meta">Champion Bonus: +${tourney.completionBonusFlorins} Fl &bull; +${tourney.completionBonusRenown} Renown</span>
+        <span class="opp-status ${canPlay ? '' : 'opp-status--locked'}">${this.escapeHtml(statusText)}</span>
       `;
       btn.addEventListener('click', () => {
-        this.selectedOpponentId = opp.id;
+        this.selectedTournamentId = tourney.id;
         this.resetArenaToIdle();
         this.refreshAllUI();
       });
       this.el.opponentGrid.appendChild(btn);
     }
+
+    const activeTourney = getTournamentById(this.selectedTournamentId);
+    this.el.startBoutBtn.disabled = !activeTourney.playable;
+    this.el.startBoutBtn.textContent = activeTourney.playable
+      ? `Enter ${activeTourney.name} — Round 1 of 6`
+      : `${activeTourney.name} (${activeTourney.phaseLabel})`;
   }
 
   renderArmory() {
     this.el.armoryFlorins.textContent = String(this.save.florins);
-    const loadout = computeLoadoutStats(this.save);
+    const loadout = this.getLoadout();
 
     const perksHtml = loadout.perks.length
       ? `<div class="loadout-perks">${loadout.perks
@@ -1390,7 +1312,6 @@ class JoustGame {
         }
         actions.appendChild(actionBtn);
 
-        // Blacksmith Tempering upgrade button for owned items
         if (owned) {
           const temperBtn = document.createElement('button');
           temperBtn.type = 'button';

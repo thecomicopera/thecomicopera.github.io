@@ -1,11 +1,3 @@
-export const RANKS = [
-  { id: 'squire', title: 'Squire', minRenown: 0 },
-  { id: 'bachelor', title: 'Bachelor Knight', minRenown: 150 },
-  { id: 'banneret', title: 'Knight Banneret', minRenown: 400 },
-  { id: 'champion', title: 'Tournament Champion', minRenown: 800 },
-  { id: 'marshal', title: 'Grand Marshal', minRenown: 1400 },
-];
-
 export const MAX_UPGRADE_LEVEL = 3;
 
 export const EQUIPMENT_CATALOG = {
@@ -43,7 +35,7 @@ export const EQUIPMENT_CATALOG = {
         power: 1.12,
         shatterBonus: 0.12,
         precision: 1.3,
-        strikeWindowBonus: 25,
+        strikeWindowBonus: 0.04,
         perk: {
           name: "Sniper's Tip",
           desc: '+16% shatter chance on Helm strikes.',
@@ -59,7 +51,7 @@ export const EQUIPMENT_CATALOG = {
         power: 1.32,
         shatterBonus: 0.28,
         precision: 1.14,
-        strikeWindowBonus: 10,
+        strikeWindowBonus: 0.02,
         desc: 'Grooved hardwood shaft with hardened three-prong coronal.',
       },
       {
@@ -70,7 +62,7 @@ export const EQUIPMENT_CATALOG = {
         power: 1.5,
         shatterBonus: 0.42,
         precision: 1.26,
-        strikeWindowBonus: 20,
+        strikeWindowBonus: 0.04,
         perk: {
           name: 'Royal Shatter',
           desc: '+15 bonus Florins for every lance you break.',
@@ -234,7 +226,7 @@ export const EQUIPMENT_CATALOG = {
   },
   spurs: {
     label: 'Spurs & Tourney Favors',
-    upgradeSummary: '+12px Strike Window, +5% Purse Florins per level',
+    upgradeSummary: '+25ms Strike Window, +5% Purse Florins per level',
     items: [
       {
         id: 'iron_spurs',
@@ -243,7 +235,7 @@ export const EQUIPMENT_CATALOG = {
         tier: 0,
         spurBoost: 0.0,
         spurWindowBonus: 0.0,
-        strikeWindowBonus: 0,
+        strikeWindowBonus: 0.0,
         florinBonus: 0.0,
         renownBonus: 0.0,
         desc: 'Standard iron spurs for steady gallop control.',
@@ -255,7 +247,7 @@ export const EQUIPMENT_CATALOG = {
         tier: 1,
         spurBoost: 0.04,
         spurWindowBonus: 0.06,
-        strikeWindowBonus: 18,
+        strikeWindowBonus: 0.04,
         florinBonus: 0.05,
         renownBonus: 0.05,
         desc: 'Responsive rowels that widen the spur rhythm beat.',
@@ -267,7 +259,7 @@ export const EQUIPMENT_CATALOG = {
         tier: 2,
         spurBoost: 0.03,
         spurWindowBonus: 0.05,
-        strikeWindowBonus: 28,
+        strikeWindowBonus: 0.06,
         florinBonus: 0.2,
         renownBonus: 0.2,
         perk: {
@@ -283,7 +275,7 @@ export const EQUIPMENT_CATALOG = {
         tier: 3,
         spurBoost: 0.08,
         spurWindowBonus: 0.1,
-        strikeWindowBonus: 45,
+        strikeWindowBonus: 0.1,
         florinBonus: 0.15,
         renownBonus: 0.25,
         perk: {
@@ -315,7 +307,7 @@ export function getEffectiveItem(catKey, item, level = 1) {
       power: +(item.power + bonusLv * 0.08).toFixed(2),
       shatterBonus: +(item.shatterBonus + bonusLv * 0.05).toFixed(2),
       precision: +(item.precision + bonusLv * 0.05).toFixed(2),
-      strikeWindowBonus: (item.strikeWindowBonus || 0) + bonusLv * 8,
+      strikeWindowBonus: +((item.strikeWindowBonus || 0) + bonusLv * 0.02).toFixed(3),
     };
   }
   if (catKey === 'armor') {
@@ -346,7 +338,7 @@ export function getEffectiveItem(catKey, item, level = 1) {
     level,
     spurBoost: +(item.spurBoost + bonusLv * 0.015).toFixed(3),
     spurWindowBonus: +(item.spurWindowBonus + bonusLv * 0.02).toFixed(2),
-    strikeWindowBonus: (item.strikeWindowBonus || 0) + bonusLv * 12,
+    strikeWindowBonus: +((item.strikeWindowBonus || 0) + bonusLv * 0.025).toFixed(3),
     florinBonus: +(item.florinBonus + bonusLv * 0.05).toFixed(2),
     renownBonus: +(item.renownBonus + bonusLv * 0.05).toFixed(2),
   };
@@ -359,7 +351,7 @@ export function getItemBonusPills(catKey, eff) {
       `Shatter +${Math.round(eff.shatterBonus * 100)}%`,
       `Precision ${Math.round(eff.precision * 100)}%`,
     ];
-    if (eff.strikeWindowBonus > 0) pills.push(`Strike +${eff.strikeWindowBonus}px`);
+    if (eff.strikeWindowBonus > 0) pills.push(`Strike +${Math.round(eff.strikeWindowBonus * 1000)}ms`);
     return pills;
   }
   if (catKey === 'armor') {
@@ -378,7 +370,7 @@ export function getItemBonusPills(catKey, eff) {
     ];
   }
   const pills = [];
-  if (eff.strikeWindowBonus > 0) pills.push(`Strike +${eff.strikeWindowBonus}px`);
+  if (eff.strikeWindowBonus > 0) pills.push(`Strike +${Math.round(eff.strikeWindowBonus * 1000)}ms`);
   if (eff.spurWindowBonus > 0) pills.push(`Beat +${Math.round(eff.spurWindowBonus * 200)}%`);
   if (eff.spurBoost > 0) pills.push(`Spur +${Math.round(eff.spurBoost * 100)}%`);
   if (eff.florinBonus > 0) pills.push(`Florins +${Math.round(eff.florinBonus * 100)}%`);
@@ -386,7 +378,7 @@ export function getItemBonusPills(catKey, eff) {
   return pills.length ? pills : ['Standard Timing'];
 }
 
-export function computeLoadoutStats(save) {
+export function computeLoadoutStats(save, activeBoons = []) {
   const pick = (catKey) => {
     const list = EQUIPMENT_CATALOG[catKey].items;
     const raw = list.find((item) => item.id === save.equipped?.[catKey]) || list[0];
@@ -403,7 +395,7 @@ export function computeLoadoutStats(save) {
     .filter((i) => i.perk)
     .map((i) => i.perk);
 
-  return {
+  const stats = {
     items: { lance, armor, shield, steed, spurs },
     power: lance.power,
     shatterBonus: lance.shatterBonus,
@@ -415,7 +407,7 @@ export function computeLoadoutStats(save) {
     steadiness: steed.steadiness,
     spurBoost: 0.14 + spurs.spurBoost,
     spurWindowBonus: (steed.perk?.spurWindowBonus || 0) + spurs.spurWindowBonus,
-    strikeWindowBonus: (lance.strikeWindowBonus || 0) + (spurs.strikeWindowBonus || 0),
+    strikeWindowSec: 0.45 + (lance.strikeWindowBonus || 0) + (spurs.strikeWindowBonus || 0),
     florinMult: 1 + spurs.florinBonus,
     renownMult: 1 + spurs.renownBonus,
     helmShatterBonus: lance.perk?.helmShatterBonus || 0,
@@ -427,132 +419,20 @@ export function computeLoadoutStats(save) {
     highSpeedPowerBonus: steed.perk?.highSpeedPowerBonus || 0,
     perks,
   };
-}
 
-export const OPPONENTS = [
-  {
-    id: 'aldous',
-    tier: 1,
-    tourney: 'Village Fair',
-    name: 'Sir Aldous the Reed',
-    title: 'Hedge Knight',
-    skill: 0.42,
-    speed: 0.94,
-    power: 0.9,
-    poiseMax: 85,
-    guardPower: 0.35,
-    armorResist: 0.0,
-    preferredTargets: ['shield', 'torso', 'shield'],
-    colors: { primary: '#566d3e', secondary: '#e4d5a6', horse: '#6b472b' },
-    crest: 'stag',
-    rewardFlorins: 80,
-    rewardRenown: 65,
-    blurb: 'Predictable aim toward the shield; light armor.',
-  },
-  {
-    id: 'isolde',
-    tier: 2,
-    tourney: "Baron's Lists",
-    name: 'Dame Isolde of Hawkwood',
-    title: 'Swift Rider',
-    skill: 0.56,
-    speed: 1.08,
-    power: 1.04,
-    poiseMax: 105,
-    guardPower: 0.48,
-    armorResist: 0.1,
-    preferredTargets: ['helm', 'shield', 'torso'],
-    colors: { primary: '#2d6a68', secondary: '#f2cf78', horse: '#7a5233' },
-    crest: 'falcon',
-    rewardFlorins: 135,
-    rewardRenown: 110,
-    blurb: 'Fast destrier; switches elevation between passes.',
-  },
-  {
-    id: 'godfrey',
-    tier: 3,
-    tourney: "Earl's Grand Tourney",
-    name: 'Sir Godfrey Ironhide',
-    title: 'Shieldbreaker',
-    skill: 0.68,
-    speed: 1.12,
-    power: 1.22,
-    poiseMax: 135,
-    guardPower: 0.62,
-    armorResist: 0.2,
-    preferredTargets: ['shield', 'helm', 'shield'],
-    colors: { primary: '#584b42', secondary: '#d89b3c', horse: '#332924' },
-    crest: 'boar',
-    rewardFlorins: 215,
-    rewardRenown: 175,
-    blurb: 'Heavy plate and seasoned oak lance; tough to unhorse.',
-  },
-  {
-    id: 'tristan',
-    tier: 4,
-    tourney: "Duke's Royal Pavilion",
-    name: 'Lord Tristan the Black',
-    title: 'Knight of Shadows',
-    skill: 0.8,
-    speed: 1.24,
-    power: 1.35,
-    poiseMax: 155,
-    guardPower: 0.72,
-    armorResist: 0.28,
-    preferredTargets: ['helm', 'torso', 'helm'],
-    colors: { primary: '#232026', secondary: '#d43d3d', horse: '#1d1b1d' },
-    crest: 'dragon',
-    rewardFlorins: 330,
-    rewardRenown: 260,
-    blurb: 'Feints mid-charge and relentlessly hunts the helm.',
-  },
-  {
-    id: 'valois',
-    tier: 5,
-    tourney: "King's Crown Championship",
-    name: 'Sir Raymond de Valois',
-    title: 'Grand Champion',
-    skill: 0.91,
-    speed: 1.34,
-    power: 1.5,
-    poiseMax: 180,
-    guardPower: 0.82,
-    armorResist: 0.35,
-    preferredTargets: ['helm', 'shield', 'helm'],
-    colors: { primary: '#7a1f2b', secondary: '#f2c652', horse: '#d4cfc7' },
-    crest: 'sunburst',
-    rewardFlorins: 520,
-    rewardRenown: 420,
-    blurb: 'Master of the royal lists with gilded armor and deadly aim.',
-  },
-];
-
-export const CRESTS = [
-  { id: 'lion', name: 'Lion Rampant' },
-  { id: 'falcon', name: 'Soaring Falcon' },
-  { id: 'dragon', name: 'Wyvern Crest' },
-  { id: 'stag', name: 'Royal Stag' },
-  { id: 'boar', name: 'Iron Boar' },
-  { id: 'sunburst', name: 'Golden Sun' },
-];
-
-export const PALETTES = [
-  { id: 'azure', name: 'Azure & Gold', primary: '#25558a', secondary: '#ecc358' },
-  { id: 'crimson', name: 'Crimson & Silver', primary: '#8f2424', secondary: '#e4e8ee' },
-  { id: 'emerald', name: 'Verdant & Gold', primary: '#235e3e', secondary: '#e6c15a' },
-  { id: 'obsidian', name: 'Sable & Scarlet', primary: '#242228', secondary: '#de4848' },
-  { id: 'royal', name: 'Tyrian & Ivory', primary: '#562b6d', secondary: '#f5ebd1' },
-  { id: 'amber', name: 'Ochre & Iron', primary: '#8e511c', secondary: '#cfd6df' },
-];
-
-export function getRankForRenown(renown) {
-  let current = RANKS[0];
-  let next = RANKS[1] ?? null;
-  for (let i = 0; i < RANKS.length; i += 1) {
-    if (renown >= RANKS[i].minRenown) {
-      current = RANKS[i];
-      next = RANKS[i + 1] ?? null;
+  // Apply active tournament boons (Phase 2 hook ready)
+  for (const boon of activeBoons) {
+    if (boon?.modifiers) {
+      if (boon.modifiers.power) stats.power += boon.modifiers.power;
+      if (boon.modifiers.shatterBonus) stats.shatterBonus += boon.modifiers.shatterBonus;
+      if (boon.modifiers.poiseMax) stats.poiseMax += boon.modifiers.poiseMax;
+      if (boon.modifiers.steadiness) stats.steadiness += boon.modifiers.steadiness;
+      if (boon.modifiers.florinMult) stats.florinMult += boon.modifiers.florinMult;
     }
   }
-  return { current, next };
+
+  // Hard balance caps so stacking stays tactile and fair
+  stats.topSpeed = Math.min(1.85, stats.topSpeed);
+  stats.shatterBonus = Math.min(0.65, stats.shatterBonus);
+  return stats;
 }

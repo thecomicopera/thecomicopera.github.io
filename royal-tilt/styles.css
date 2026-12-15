@@ -545,6 +545,104 @@ kbd {
   gap: 0.65rem;
 }
 
+.lobby-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bracket-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-block-end: 0.65rem;
+}
+
+.bracket-strip[hidden] {
+  display: none;
+}
+
+.bracket-node {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.35rem 0.45rem;
+  background: #eadbc0;
+  border: 1px solid #c6aa7a;
+  border-radius: var(--radius-sm);
+  font-size: 0.72rem;
+  color: var(--parchment-muted);
+}
+
+.bracket-node strong {
+  color: var(--parchment-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bracket-node.is-cleared {
+  background: #d8ead9;
+  border-color: #4f8c58;
+}
+
+.bracket-node.is-current {
+  background: #fff7dc;
+  border: 2px solid #8f2424;
+  box-shadow: 0 2px 6px rgba(143, 36, 36, 0.22);
+}
+
+.bracket-node.is-boss .bracket-round {
+  color: #8f2424;
+  font-weight: 800;
+}
+
+.bracket-round {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.active-round-card {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  background: #faf3e4;
+  border: 2px solid #b88c4a;
+  border-radius: var(--radius-sm);
+}
+
+.active-round-meta strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  margin: 0.1rem 0 0.25rem;
+}
+
+.active-round-meta p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--parchment-muted);
+}
+
+.active-round-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  font-size: 0.82rem;
+  color: var(--parchment-muted);
+}
+
+.active-round-stats strong {
+  color: var(--parchment-ink);
+}
+
 .equipped-summary {
   font-size: 0.8rem;
   color: var(--parchment-muted);
@@ -1359,6 +1457,10 @@ dialog::backdrop {
 
   .opponent-grid {
     grid-template-columns: 1fr;
+  }
+
+  .bracket-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
