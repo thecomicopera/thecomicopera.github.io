@@ -10,6 +10,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Ash Practice Lance',
         cost: 0,
         tier: 0,
+        requiredTournament: 1,
         power: 1.0,
         shatterBonus: 0.0,
         precision: 1.0,
@@ -21,6 +22,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Seasoned Oak Lance',
         cost: 90,
         tier: 1,
+        requiredTournament: 1,
         power: 1.16,
         shatterBonus: 0.14,
         precision: 1.05,
@@ -32,6 +34,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Slender Yew Lance',
         cost: 165,
         tier: 2,
+        requiredTournament: 1,
         power: 1.12,
         shatterBonus: 0.12,
         precision: 1.3,
@@ -48,6 +51,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Fluted Steel-Tipped Lance',
         cost: 240,
         tier: 2,
+        requiredTournament: 1,
         power: 1.32,
         shatterBonus: 0.28,
         precision: 1.14,
@@ -59,6 +63,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Royal Gilded Coronal Lance',
         cost: 440,
         tier: 3,
+        requiredTournament: 1,
         power: 1.5,
         shatterBonus: 0.42,
         precision: 1.26,
@@ -69,6 +74,40 @@ export const EQUIPMENT_CATALOG = {
           brokenLanceGold: 15,
         },
         desc: 'Masterwork tournament lance inlaid with gold leaf.',
+      },
+      {
+        id: 'cryo_lance',
+        name: 'Cryo-Spiked Glacial Lance',
+        cost: 560,
+        tier: 3,
+        requiredTournament: 3,
+        power: 1.58,
+        shatterBonus: 0.46,
+        precision: 1.32,
+        strikeWindowBonus: 0.05,
+        perk: {
+          name: 'Frostbite Tip',
+          desc: 'Reduces wind/ice aim drift by 35%.',
+          arenaResist: 0.35,
+        },
+        desc: 'Weighted arctic alloy shaft forged for polar expeditions.',
+      },
+      {
+        id: 'obsidian_lance',
+        name: 'Obsidian Thermal Lance',
+        cost: 760,
+        tier: 3,
+        requiredTournament: 4,
+        power: 1.72,
+        shatterBonus: 0.52,
+        precision: 1.3,
+        strikeWindowBonus: 0.05,
+        perk: {
+          name: 'Magma Shatter',
+          desc: 'Shattered lances deal +16 bonus burn Poise damage.',
+          shatterBurnDmg: 16,
+        },
+        desc: 'Volcanic glass-core lance that erupts on impact.',
       },
     ],
   },
@@ -81,6 +120,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Mail & Kettle Hat',
         cost: 0,
         tier: 0,
+        requiredTournament: 1,
         poiseMax: 100,
         armorResist: 0.0,
         desc: 'Basic riveted mail for village fairs.',
@@ -90,6 +130,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Half-Plate & Bascinet',
         cost: 100,
         tier: 1,
+        requiredTournament: 1,
         poiseMax: 120,
         armorResist: 0.12,
         desc: 'Steel breastplate and visored bascinet helm.',
@@ -99,6 +140,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Gothic Full Plate & Armet',
         cost: 240,
         tier: 2,
+        requiredTournament: 1,
         poiseMax: 145,
         armorResist: 0.24,
         perk: {
@@ -113,6 +155,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Gilded Maximilian Plate',
         cost: 460,
         tier: 3,
+        requiredTournament: 1,
         poiseMax: 175,
         armorResist: 0.36,
         perk: {
@@ -121,6 +164,38 @@ export const EQUIPMENT_CATALOG = {
           coursePoiseRegen: 18,
         },
         desc: 'Royal championship harness with gilded fluting.',
+      },
+      {
+        id: 'frost_iron',
+        name: 'Frost-Iron Polar Harness',
+        cost: 590,
+        tier: 3,
+        requiredTournament: 3,
+        poiseMax: 200,
+        armorResist: 0.4,
+        perk: {
+          name: 'Insulated Core',
+          desc: 'Restores +22 Poise between courses & 25% hazard resist.',
+          coursePoiseRegen: 22,
+          arenaResist: 0.25,
+        },
+        desc: 'Fur-lined polar steel built for Antarctic shock impacts.',
+      },
+      {
+        id: 'basalt_plate',
+        name: 'Ashen Basalt Harness',
+        cost: 790,
+        tier: 3,
+        requiredTournament: 4,
+        poiseMax: 230,
+        armorResist: 0.46,
+        perk: {
+          name: 'Caldera Forged',
+          desc: 'Restores +26 Poise between courses & -20% foe shatter.',
+          coursePoiseRegen: 26,
+          enemyShatterReduce: 0.2,
+        },
+        desc: 'Heat-tempered obsidian plate impervious to volcanic vents.',
       },
     ],
   },
@@ -133,6 +208,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Painted Oak Heater',
         cost: 0,
         tier: 0,
+        requiredTournament: 1,
         guardPower: 0.45,
         desc: 'Sturdy laminated oak shield bound in rawhide.',
       },
@@ -141,6 +217,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Iron-Rimmed Écu',
         cost: 85,
         tier: 1,
+        requiredTournament: 1,
         guardPower: 0.58,
         desc: 'Steel-banded heater built to absorb solid strikes.',
       },
@@ -149,6 +226,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Tempered Tourney Targe',
         cost: 200,
         tier: 2,
+        requiredTournament: 1,
         guardPower: 0.72,
         perk: {
           name: 'Counter-Jolt',
@@ -162,6 +240,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Sovereign Engraved Targe',
         cost: 390,
         tier: 3,
+        requiredTournament: 1,
         guardPower: 0.85,
         perk: {
           name: 'Aegis Ward',
@@ -169,6 +248,21 @@ export const EQUIPMENT_CATALOG = {
           guardBlocksShatter: true,
         },
         desc: 'Mirrored royal tourney shield with supreme deflection.',
+      },
+      {
+        id: 'magma_targe',
+        name: 'Magma-Core Targe',
+        cost: 680,
+        tier: 3,
+        requiredTournament: 4,
+        guardPower: 0.9,
+        perk: {
+          name: 'Molten Rebound',
+          desc: 'Blocks foe shatters on guard AND deals 22 recoil Poise.',
+          guardBlocksShatter: true,
+          guardRecoil: 22,
+        },
+        desc: 'Superheated shield rim that punishes every deflected blow.',
       },
     ],
   },
@@ -181,6 +275,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Sturdy Bay Courser',
         cost: 0,
         tier: 0,
+        requiredTournament: 1,
         topSpeed: 1.0,
         steadiness: 1.0,
         desc: 'Dependable tournament horse with steady stride.',
@@ -190,6 +285,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Flanders Black Destrier',
         cost: 110,
         tier: 1,
+        requiredTournament: 1,
         topSpeed: 1.12,
         steadiness: 1.15,
         desc: 'Heavy-boned warhorse with thunderous acceleration.',
@@ -199,6 +295,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Caparisoned War Charger',
         cost: 250,
         tier: 2,
+        requiredTournament: 1,
         topSpeed: 1.24,
         steadiness: 1.3,
         perk: {
@@ -213,6 +310,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Royal Barded Destrier',
         cost: 480,
         tier: 3,
+        requiredTournament: 1,
         topSpeed: 1.38,
         steadiness: 1.5,
         perk: {
@@ -221,6 +319,37 @@ export const EQUIPMENT_CATALOG = {
           spurWindowBonus: 0.07,
         },
         desc: 'Armored steel chamfron and unmatched lists poise.',
+      },
+      {
+        id: 'ice_charger',
+        name: 'Crampon-Shod Ice Charger',
+        cost: 610,
+        tier: 3,
+        requiredTournament: 3,
+        topSpeed: 1.46,
+        steadiness: 1.62,
+        perk: {
+          name: 'Glacial Grip',
+          desc: 'Negates 60% of ice slip and wind drift penalties.',
+          arenaResist: 0.6,
+        },
+        desc: 'Spiked-hoof polar stallion bred for sheer ice tracks.',
+      },
+      {
+        id: 'cinder_charger',
+        name: 'Cinder-Mane Warhorse',
+        cost: 820,
+        tier: 3,
+        requiredTournament: 4,
+        topSpeed: 1.56,
+        steadiness: 1.68,
+        perk: {
+          name: 'Blazing Gallop',
+          desc: '+18% force above 30 mph & +14% wider spur beat.',
+          highSpeedPowerBonus: 0.18,
+          spurWindowBonus: 0.07,
+        },
+        desc: 'Heat-barded warhorse that thrives in volcanic updrafts.',
       },
     ],
   },
@@ -233,6 +362,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Iron Rowel Spurs',
         cost: 0,
         tier: 0,
+        requiredTournament: 1,
         spurBoost: 0.0,
         spurWindowBonus: 0.0,
         strikeWindowBonus: 0.0,
@@ -245,6 +375,7 @@ export const EQUIPMENT_CATALOG = {
         name: 'Silver Tourney Spurs',
         cost: 95,
         tier: 1,
+        requiredTournament: 1,
         spurBoost: 0.04,
         spurWindowBonus: 0.06,
         strikeWindowBonus: 0.04,
@@ -257,6 +388,7 @@ export const EQUIPMENT_CATALOG = {
         name: "Lady's Silk Favor",
         cost: 195,
         tier: 2,
+        requiredTournament: 1,
         spurBoost: 0.03,
         spurWindowBonus: 0.05,
         strikeWindowBonus: 0.06,
@@ -273,6 +405,7 @@ export const EQUIPMENT_CATALOG = {
         name: "Gilded Marshal's Spurs",
         cost: 360,
         tier: 3,
+        requiredTournament: 1,
         spurBoost: 0.08,
         spurWindowBonus: 0.1,
         strikeWindowBonus: 0.1,
@@ -283,6 +416,24 @@ export const EQUIPMENT_CATALOG = {
           desc: 'Massive strike & spur windows with +25% Renown.',
         },
         desc: 'Golden spurs awarded to masters of the royal tilt.',
+      },
+      {
+        id: 'ember_spurs',
+        name: 'Ember-Rowel Spurs',
+        cost: 640,
+        tier: 3,
+        requiredTournament: 4,
+        spurBoost: 0.12,
+        spurWindowBonus: 0.12,
+        strikeWindowBonus: 0.14,
+        florinBonus: 0.25,
+        renownBonus: 0.3,
+        perk: {
+          name: 'Ignition Cadence',
+          desc: 'First clean spur each course gives 2x speed burst.',
+          openingSpur: true,
+        },
+        desc: 'Sparking caldera rowels that ignite instant momentum.',
       },
     ],
   },
@@ -315,7 +466,7 @@ export function getEffectiveItem(catKey, item, level = 1) {
       ...item,
       level,
       poiseMax: item.poiseMax + bonusLv * 15,
-      armorResist: Math.min(0.6, +(item.armorResist + bonusLv * 0.04).toFixed(2)),
+      armorResist: Math.min(0.65, +(item.armorResist + bonusLv * 0.04).toFixed(2)),
     };
   }
   if (catKey === 'shield') {
@@ -417,22 +568,39 @@ export function computeLoadoutStats(save, activeBoons = []) {
     guardRecoil: shield.perk?.guardRecoil || 0,
     guardBlocksShatter: Boolean(shield.perk?.guardBlocksShatter),
     highSpeedPowerBonus: steed.perk?.highSpeedPowerBonus || 0,
+    arenaResist:
+      (lance.perk?.arenaResist || 0) +
+      (armor.perk?.arenaResist || 0) +
+      (steed.perk?.arenaResist || 0),
+    shatterBurnDmg: lance.perk?.shatterBurnDmg || 0,
+    openingSpur: Boolean(spurs.perk?.openingSpur),
+    revealFoeAim: false,
+    couchedPowerBonus: 0,
     perks,
   };
 
-  // Apply active tournament boons (Phase 2 hook ready)
   for (const boon of activeBoons) {
-    if (boon?.modifiers) {
-      if (boon.modifiers.power) stats.power += boon.modifiers.power;
-      if (boon.modifiers.shatterBonus) stats.shatterBonus += boon.modifiers.shatterBonus;
-      if (boon.modifiers.poiseMax) stats.poiseMax += boon.modifiers.poiseMax;
-      if (boon.modifiers.steadiness) stats.steadiness += boon.modifiers.steadiness;
-      if (boon.modifiers.florinMult) stats.florinMult += boon.modifiers.florinMult;
-    }
+    const m = boon?.modifiers;
+    if (!m) continue;
+    if (m.power) stats.power += m.power;
+    if (m.shatterBonus) stats.shatterBonus += m.shatterBonus;
+    if (m.poiseMax) stats.poiseMax += m.poiseMax;
+    if (m.armorResist) stats.armorResist += m.armorResist;
+    if (m.steadiness) stats.steadiness += m.steadiness;
+    if (m.florinMult) stats.florinMult += m.florinMult;
+    if (m.renownMult) stats.renownMult += m.renownMult;
+    if (m.guardRecoil) stats.guardRecoil += m.guardRecoil;
+    if (m.arenaResist) stats.arenaResist += m.arenaResist;
+    if (m.shatterBurnDmg) stats.shatterBurnDmg += m.shatterBurnDmg;
+    if (m.couchedPowerBonus) stats.couchedPowerBonus += m.couchedPowerBonus;
+    if (m.openingSpur) stats.openingSpur = true;
+    if (m.revealFoeAim) stats.revealFoeAim = true;
   }
 
   // Hard balance caps so stacking stays tactile and fair
   stats.topSpeed = Math.min(1.85, stats.topSpeed);
-  stats.shatterBonus = Math.min(0.65, stats.shatterBonus);
+  stats.shatterBonus = Math.min(0.7, stats.shatterBonus);
+  stats.armorResist = Math.min(0.68, stats.armorResist);
+  stats.arenaResist = Math.min(0.85, stats.arenaResist);
   return stats;
 }

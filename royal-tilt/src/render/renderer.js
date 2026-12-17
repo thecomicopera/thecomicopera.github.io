@@ -130,6 +130,7 @@ export class JoustRenderer {
     this.drawKnight(state.player, 1, true);
 
     this.drawParticles(state.particles);
+    theme.drawAtmosphere?.(ctx, width, height, state, this.reducedMotion);
 
     if (state.phase === 'charge' || state.phase === 'impact') {
       this.drawCombatOverlays(state);
@@ -441,13 +442,15 @@ export class JoustRenderer {
     ctx.fillRect(cursorX, meterY - 2, 8, meterH + 4);
     ctx.restore();
 
-    // Opponent Guard Telegraph (top-right)
+    // Opponent Guard Telegraph (top-right) + optional Windcutter Visor target reveal
+    const hasVisor = Boolean(state.revealFoeAim);
+    const boxH = hasVisor ? 76 : 56;
     ctx.save();
     ctx.fillStyle = 'rgba(18, 13, 10, 0.86)';
-    ctx.strokeStyle = '#7b6046';
+    ctx.strokeStyle = state.superheated ? '#ff8b3d' : '#7b6046';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(width - 266, 14, 250, 56, 10);
+    ctx.roundRect(width - 274, 14, 258, boxH, 10);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#f2e6cf';
@@ -458,14 +461,42 @@ export class JoustRenderer {
       width - 28,
       36
     );
-    ctx.fillStyle = state.player.couched ? '#ffd56b' : '#96c2ee';
+    if (hasVisor) {
+      const foeZone = state.foe.aimY < -0.25 ? 'HELM' : state.foe.aimY > 0.25 ? 'TORSO' : 'SHIELD';
+      ctx.fillStyle = '#9be6ff';
+      ctx.font = '700 13px system-ui, sans-serif';
+      ctx.fillText(`VISOR — FOE AIM: ${foeZone}`, width - 28, 56);
+    }
+    ctx.fillStyle = state.superheated ? '#ff9f47' : state.player.couched ? '#ffd56b' : '#96c2ee';
     ctx.font = '700 13px system-ui, sans-serif';
     ctx.fillText(
-      state.player.couched ? 'LANCE COUCHED!' : 'Tap SPUR on green beat',
+      state.superheated
+        ? 'SUPERHEATED LANCE (+15% Shatter)!'
+        : state.player.couched
+          ? 'LANCE COUCHED!'
+          : 'Tap SPUR on green beat',
       width - 28,
-      57
+      hasVisor ? 76 : 57
     );
     ctx.restore();
+
+    // Arena environmental drift indicator (top-center) when wind/updraft is active
+    if (Math.abs(state.envAimOffset || 0) > 0.03) {
+      const dir = state.envAimOffset < 0 ? '▲ LIFT' : '▼ GUST';
+      ctx.save();
+      ctx.fillStyle = 'rgba(18, 13, 10, 0.82)';
+      ctx.strokeStyle = '#9ce3ff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(width * 0.5 - 92, 14, 184, 32, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#d8f3ff';
+      ctx.font = '700 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`ARENA DRIFT: ${dir}`, width * 0.5, 35);
+      ctx.restore();
+    }
   }
 
   drawCallouts(callouts) {

@@ -9,6 +9,8 @@ export function initFoeCourse(foe, opp, courseNumber) {
   foe.riderOffsetY = 0;
   foe.riderTilt = 0;
   foe.feinted = false;
+  foe.bullrushActive = false;
+  foe.moltenActive = opp.bossMechanic === 'molten_lance' && courseNumber >= 2;
 
   const preferred = opp.preferredTargets[(courseNumber - 1) % opp.preferredTargets.length];
   const targetChoice =
@@ -34,10 +36,27 @@ export function updateFoeAI(state, opp, dt, addCallout) {
   if (!state.impactResolved && !f.feinted && dist < 440) {
     if (opp.bossMechanic === 'royal_feint') {
       f.feinted = true;
-      // Swap guard to counter player's current aim, and redirect lance to player's unguarded zone
       f.guard = p.aimY < -0.25 ? 'high' : 'mid';
       f.targetAimY = p.guard === 'high' ? 0.0 : -0.62;
       addCallout(f.x - 10, f.y - 96, 'ROYAL FEINT!', '#ffd56b');
+    } else if (opp.bossMechanic === 'tempest_charge') {
+      f.feinted = true;
+      f.guard = p.aimY < -0.25 ? 'high' : 'mid';
+      state.gustOffset = Math.random() < 0.5 ? -0.24 : 0.24;
+      addCallout(f.x - 10, f.y - 96, 'TEMPEST SURGE!', '#9ce3ff');
+    } else if (opp.bossMechanic === 'glacial_bullrush') {
+      f.feinted = true;
+      f.bullrushActive = true;
+      f.targetSpeed += 0.28;
+      addCallout(f.x - 10, f.y - 96, 'GLACIAL BULLRUSH!', '#a8f0ff');
+    } else if (opp.bossMechanic === 'molten_lance') {
+      f.feinted = true;
+      f.guard = p.aimY < -0.25 ? 'high' : 'mid';
+      if (f.moltenActive) {
+        addCallout(f.x - 10, f.y - 96, 'MOLTEN LANCE!', '#ff8547');
+      } else {
+        addCallout(f.x - 10, f.y - 96, 'FORGE GUARD!', '#ffbe3d');
+      }
     } else if (opp.archetype === 'trickster' || opp.archetype === 'gatekeeper') {
       f.feinted = true;
       if (Math.random() < opp.skill * 0.7) {

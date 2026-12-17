@@ -126,6 +126,7 @@
             <p class="eyebrow" id="lobby-eyebrow">Multi-Tournament Campaign</p>
             <h2 id="lobby-title">Select a Tournament Arena</h2>
             <div class="bracket-strip" id="tournament-bracket-strip" hidden></div>
+            <div class="boon-strip" id="active-boons-strip" hidden></div>
             <div class="opponent-grid" id="opponent-grid" role="list"></div>
             <div class="lobby-footer">
               <div class="equipped-summary" id="equipped-summary"></div>
@@ -337,6 +338,23 @@
           <button type="submit" class="btn btn-primary" id="result-continue-btn" autofocus>Return to Campaign</button>
         </form>
       </div>
+    </div>
+  </dialog>
+
+  <!-- Between-Round Pavilion Boon Draft Dialog -->
+  <dialog id="draft-dialog" aria-labelledby="draft-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow" id="draft-eyebrow">Pavilion Quartermaster</p>
+          <h1 id="draft-title">Choose a Tournament Boon</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn btn-secondary" aria-label="Skip Boon Draft">Later</button>
+        </form>
+      </div>
+      <p class="dialog-lead">Select 1 of 3 power-ups to carry through the remaining rounds of this tournament.</p>
+      <div class="draft-grid" id="draft-grid"></div>
     </div>
   </dialog>
 

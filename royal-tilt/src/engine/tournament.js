@@ -1,4 +1,5 @@
 import { getTournamentById, TOURNAMENTS } from '../data/tournaments.js';
+import { rollDraftChoices } from '../data/powerups.js';
 
 export function startTournamentRun(save, tournamentId) {
   const tourney = getTournamentById(tournamentId);
@@ -9,6 +10,7 @@ export function startTournamentRun(save, tournamentId) {
     tournamentId: tourney.id,
     roundIndex: 0,
     boons: [],
+    pendingDraft: [],
     roundResults: [],
   };
   return save.activeRun;
@@ -29,7 +31,7 @@ export function getCurrentRoundOpponent(save, selectedTournamentId) {
 
 export function recordRoundOutcome(save, { playerWon, playerScore, foeScore, oppName }) {
   if (!save.activeRun) {
-    return { tournamentWon: false, eliminated: false, tournament: null };
+    return { tournamentWon: false, eliminated: false, draftOffered: false, tournament: null };
   }
 
   const tourney = getTournamentById(save.activeRun.tournamentId);
@@ -42,9 +44,8 @@ export function recordRoundOutcome(save, { playerWon, playerScore, foeScore, opp
   });
 
   if (!playerWon) {
-    // Roguelite loss: end run, keep all Florins & Renown earned
     save.activeRun = null;
-    return { tournamentWon: false, eliminated: true, tournament: tourney };
+    return { tournamentWon: false, eliminated: true, draftOffered: false, tournament: tourney };
   }
 
   const isFinalRound = save.activeRun.roundIndex >= tourney.opponents.length - 1;
@@ -57,11 +58,28 @@ export function recordRoundOutcome(save, { playerWon, playerScore, foeScore, opp
     }
     save.stats.tournamentsWon = (save.stats.tournamentsWon || 0) + 1;
     save.activeRun = null;
-    return { tournamentWon: true, eliminated: false, tournament: tourney };
+    return { tournamentWon: true, eliminated: false, draftOffered: false, tournament: tourney };
   }
 
   save.activeRun.roundIndex += 1;
-  return { tournamentWon: false, eliminated: false, tournament: tourney };
+  const choices = rollDraftChoices(tourney.tier, save.activeRun.boons, 3);
+  save.activeRun.pendingDraft = choices;
+  return {
+    tournamentWon: false,
+    eliminated: false,
+    draftOffered: choices.length > 0,
+    tournament: tourney,
+  };
+}
+
+export function pickDraftBoon(save, boonId) {
+  if (!save.activeRun || !Array.isArray(save.activeRun.pendingDraft)) return false;
+  if (!save.activeRun.pendingDraft.includes(boonId)) return false;
+  if (!save.activeRun.boons.includes(boonId)) {
+    save.activeRun.boons.push(boonId);
+  }
+  save.activeRun.pendingDraft = [];
+  return true;
 }
 
 export function abandonTournamentRun(save) {

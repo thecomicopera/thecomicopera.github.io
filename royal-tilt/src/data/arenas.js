@@ -22,7 +22,7 @@ export const ARENAS = {
     name: 'Highland Storm Pass',
     subtitle: 'Alpine Stone Viaduct',
     themeId: 'alpine',
-    modifierSummary: 'Gusting crosswinds push lance elevation mid-charge (Phase 2).',
+    modifierSummary: 'Gusting crosswinds push lance elevation mid-charge.',
     physics: {
       friction: 0.96,
       gravity: 1.0,
@@ -42,7 +42,7 @@ export const ARENAS = {
     name: 'Ross Ice Shelf',
     subtitle: 'Antarctica Glacial Lists',
     themeId: 'antarctica',
-    modifierSummary: 'Low-friction ice traction, momentum slide & boosted knockback (Phase 2).',
+    modifierSummary: 'Low-friction ice traction, momentum slide & boosted knockback.',
     physics: {
       friction: 0.42,
       gravity: 1.0,
@@ -62,7 +62,7 @@ export const ARENAS = {
     name: 'Erebus Caldera',
     subtitle: 'Volcanic Obsidian Rift',
     themeId: 'volcano',
-    modifierSummary: 'Thermal updrafts lift aim upward; high speed ignites lances (Phase 2).',
+    modifierSummary: 'Thermal updrafts lift aim upward; high speed ignites lances.',
     physics: {
       friction: 0.92,
       gravity: 1.0,

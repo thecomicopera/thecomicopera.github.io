@@ -124,6 +124,7 @@ export function migrateSave(rawParsed) {
         tournamentId: tourney.id,
         roundIndex: idx,
         boons: Array.isArray(migrated.activeRun.boons) ? migrated.activeRun.boons : [],
+        pendingDraft: Array.isArray(migrated.activeRun.pendingDraft) ? migrated.activeRun.pendingDraft : [],
         roundResults: Array.isArray(migrated.activeRun.roundResults) ? migrated.activeRun.roundResults : [],
       };
     } else {

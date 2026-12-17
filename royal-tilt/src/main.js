@@ -26,6 +26,7 @@ import {
   getActiveTournament,
   getCurrentRoundOpponent,
   recordRoundOutcome,
+  pickDraftBoon,
   abandonTournamentRun,
 } from './engine/tournament.js';
 
@@ -77,6 +78,7 @@ class JoustGame {
       lobbyEyebrow: document.getElementById('lobby-eyebrow'),
       lobbyTitle: document.getElementById('lobby-title'),
       tournamentBracketStrip: document.getElementById('tournament-bracket-strip'),
+      activeBoonsStrip: document.getElementById('active-boons-strip'),
       opponentGrid: document.getElementById('opponent-grid'),
       equippedSummary: document.getElementById('equipped-summary'),
       startBoutBtn: document.getElementById('start-bout-btn'),
@@ -120,6 +122,9 @@ class JoustGame {
       resultRewards: document.getElementById('result-rewards'),
       resultArmoryBtn: document.getElementById('result-armory-btn'),
       resultContinueBtn: document.getElementById('result-continue-btn'),
+      draftDialog: document.getElementById('draft-dialog'),
+      draftEyebrow: document.getElementById('draft-eyebrow'),
+      draftGrid: document.getElementById('draft-grid'),
     };
   }
 
@@ -267,9 +272,20 @@ class JoustGame {
     });
 
     this.el.resultArmoryBtn.addEventListener('click', () => {
+      this.skipNextDraftAutoOpen = true;
       this.el.boutResultDialog.close();
       this.renderArmory();
       this.el.armoryDialog.showModal();
+    });
+
+    this.el.boutResultDialog.addEventListener('close', () => {
+      if (this.skipNextDraftAutoOpen) {
+        this.skipNextDraftAutoOpen = false;
+        return;
+      }
+      if (this.save.activeRun?.pendingDraft?.length) {
+        this.openDraftDialog();
+      }
     });
 
     this.el.openHeraldryBtn.addEventListener('click', () => {
@@ -356,6 +372,9 @@ class JoustGame {
       impactResolved: false,
       effectiveAimY: 0,
       envAimOffset: 0,
+      gustOffset: 0,
+      superheated: false,
+      revealFoeAim: loadout.revealFoeAim,
       inStrikeWindow: false,
       beatMin: Math.max(0.16, 0.34 - loadout.spurWindowBonus),
       beatMax: Math.min(0.84, 0.68 + loadout.spurWindowBonus),
@@ -448,6 +467,10 @@ class JoustGame {
   }
 
   handleStartOrContinue() {
+    if (this.save.activeRun?.pendingDraft?.length) {
+      this.openDraftDialog();
+      return;
+    }
     if (!this.save.activeRun) {
       const tourney = getTournamentById(this.selectedTournamentId);
       if (!tourney.playable) return;
@@ -455,6 +478,39 @@ class JoustGame {
       persistSave(this.save);
     }
     this.startBout();
+  }
+
+  openDraftDialog() {
+    const run = this.save.activeRun;
+    if (!run || !run.pendingDraft?.length) return;
+    const tourney = getTournamentById(run.tournamentId);
+    const choices = resolveBoonsByIds(run.pendingDraft);
+    this.el.draftEyebrow.textContent = `${tourney.name} • Prepare for Round ${run.roundIndex + 1}`;
+    this.el.draftGrid.innerHTML = '';
+
+    for (const boon of choices) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'draft-card';
+      btn.innerHTML = `
+        <span class="draft-tag">${this.escapeHtml(boon.tag || 'Boon')}</span>
+        <strong>${this.escapeHtml(boon.name)}</strong>
+        <p>${this.escapeHtml(boon.desc)}</p>
+        <span class="btn btn-primary">Claim Boon</span>
+      `;
+      btn.addEventListener('click', () => {
+        if (pickDraftBoon(this.save, boon.id)) {
+          persistSave(this.save);
+          sound.playSpur();
+          this.el.draftDialog.close();
+          this.resetArenaToIdle();
+          this.refreshAllUI();
+        }
+      });
+      this.el.draftGrid.appendChild(btn);
+    }
+
+    this.el.draftDialog.showModal();
   }
 
   startBout() {
@@ -477,6 +533,9 @@ class JoustGame {
     this.canvas.classList.add('is-charging');
     this.state.impactResolved = false;
     this.state.inStrikeWindow = false;
+    this.state.gustOffset = 0;
+    this.state.superheated = false;
+    this.state.revealFoeAim = loadout.revealFoeAim;
     this.state.timeScale = 1;
     this.state.slowMoTimer = 0;
     this.state.postImpactTimer = 0;
@@ -498,6 +557,7 @@ class JoustGame {
       this.addCallout(p.x + 20, p.y - 90, `+${loadout.coursePoiseRegen} POISE`, '#9be6ff');
     }
     p.couched = false;
+    p.firstSpurUsed = false;
     p.strikeQuality = 0.85;
     p.spurCooldown = 0;
     p.wobbleBoost = 0;
@@ -559,12 +619,20 @@ class JoustGame {
 
     const pulse = (Math.sin(this.state.cadencePhase) + 1) * 0.5;
     if (pulse >= this.state.beatMin && pulse <= this.state.beatMax) {
-      p.targetSpeed = Math.min(1.52 * loadout.topSpeed, p.targetSpeed + loadout.spurBoost);
+      const isOpeningBurst = loadout.openingSpur && !p.firstSpurUsed;
+      const boost = isOpeningBurst ? loadout.spurBoost * 2 : loadout.spurBoost;
+      p.firstSpurUsed = true;
+      p.targetSpeed = Math.min(1.56 * loadout.topSpeed, p.targetSpeed + boost);
       p.wobbleBoost = Math.max(0, p.wobbleBoost - 0.05);
       sound.playSpur();
       this.haptic(10);
-      this.spawnDust(p.x - 24, p.y + 38, 5, '#d5b98e');
-      this.addCallout(p.x, p.y - 78, 'CLEAN SPUR!', '#88e39c');
+      this.spawnDust(p.x - 24, p.y + 38, isOpeningBurst ? 9 : 5, '#d5b98e');
+      this.addCallout(
+        p.x,
+        p.y - 78,
+        isOpeningBurst ? 'OPENING BURST!' : 'CLEAN SPUR!',
+        isOpeningBurst ? '#ffd56b' : '#88e39c'
+      );
     } else {
       p.targetSpeed = Math.min(1.32 * loadout.topSpeed, p.targetSpeed + 0.04);
       p.wobbleBoost = Math.min(0.28, p.wobbleBoost + 0.09);
@@ -674,13 +742,15 @@ class JoustGame {
     const opp = this.getCurrentOpponent();
     const loadout = this.getLoadout();
     const highSpeedBonus = p.speed * 26 >= 30 ? loadout.highSpeedPowerBonus : 0;
+    const couchedBonus = p.couched ? loadout.couchedPowerBonus : 0;
+    const superheatShatter = s.superheated ? 0.15 : 0;
     const knockbackMult = s.arena.physics.knockbackMult || 1.0;
 
     const pOutcome = evaluateStrike({
       aim: s.effectiveAimY,
       speed: p.speed,
-      power: loadout.power + highSpeedBonus,
-      shatterBonus: loadout.shatterBonus,
+      power: loadout.power + highSpeedBonus + couchedBonus,
+      shatterBonus: loadout.shatterBonus + superheatShatter,
       helmShatterBonus: loadout.helmShatterBonus,
       couchedQuality: p.couched ? p.strikeQuality : 0.85,
       defenderGuard: f.guard,
@@ -693,8 +763,8 @@ class JoustGame {
     const fOutcome = evaluateStrike({
       aim: f.aimY,
       speed: f.speed,
-      power: opp.power,
-      shatterBonus: Math.max(0, (opp.round - 1) * 0.06),
+      power: opp.power + (f.bullrushActive ? 0.25 : 0),
+      shatterBonus: Math.max(0, (opp.round - 1) * 0.06) + (f.moltenActive ? 0.25 : 0),
       couchedQuality: 0.92 + opp.skill * 0.14,
       defenderGuard: p.guard,
       defenderArmorResist: loadout.armorResist,
@@ -719,10 +789,14 @@ class JoustGame {
 
     const recoilDmg = fOutcome.guarded && loadout.guardRecoil > 0 ? loadout.guardRecoil : 0;
     if (recoilDmg > 0) {
-      pOutcome.label += ` • Counter-Jolt (+${recoilDmg} Poise dmg)`;
+      pOutcome.label += ` • Counter-Jolt (+${recoilDmg} Poise)`;
+    }
+    const burnDmg = pOutcome.shattered && loadout.shatterBurnDmg > 0 ? loadout.shatterBurnDmg : 0;
+    if (burnDmg > 0) {
+      pOutcome.label += ` • Scorch (+${burnDmg} Poise)`;
     }
 
-    f.poise = Math.max(0, f.poise - pOutcome.poiseDamage - recoilDmg);
+    f.poise = Math.max(0, f.poise - pOutcome.poiseDamage - recoilDmg - burnDmg);
     p.poise = Math.max(0, p.poise - fOutcome.poiseDamage);
 
     if (f.poise <= 0) {
@@ -941,9 +1015,13 @@ class JoustGame {
     `;
 
     if (this.el.resultContinueBtn) {
-      this.el.resultContinueBtn.textContent = this.save.activeRun
-        ? `Continue to Round ${this.save.activeRun.roundIndex + 1}`
-        : 'Return to Campaign';
+      if (this.save.activeRun?.pendingDraft?.length) {
+        this.el.resultContinueBtn.textContent = `Draft Tourney Boon → Round ${this.save.activeRun.roundIndex + 1}`;
+      } else if (this.save.activeRun) {
+        this.el.resultContinueBtn.textContent = `Continue to Round ${this.save.activeRun.roundIndex + 1}`;
+      } else {
+        this.el.resultContinueBtn.textContent = 'Return to Campaign';
+      }
     }
 
     document.body.classList.remove('is-bout-active');
@@ -1141,6 +1219,17 @@ class JoustGame {
         })
         .join('');
 
+      // Active Boons Strip
+      const activeBoons = resolveBoonsByIds(run.boons);
+      if (activeBoons.length) {
+        this.el.activeBoonsStrip.hidden = false;
+        this.el.activeBoonsStrip.innerHTML = activeBoons
+          .map((b) => `<span class="boon-pill">★ ${this.escapeHtml(b.name)}</span>`)
+          .join('');
+      } else {
+        this.el.activeBoonsStrip.hidden = true;
+      }
+
       // Next challenger spotlight card
       const card = document.createElement('div');
       card.className = 'active-round-card';
@@ -1159,12 +1248,15 @@ class JoustGame {
       this.el.opponentGrid.appendChild(card);
 
       this.el.startBoutBtn.disabled = false;
-      this.el.startBoutBtn.textContent = `Ride Round ${run.roundIndex + 1} of ${tourney.opponents.length}`;
+      this.el.startBoutBtn.textContent = run.pendingDraft?.length
+        ? `Draft Tourney Boon (Round ${run.roundIndex + 1})`
+        : `Ride Round ${run.roundIndex + 1} of ${tourney.opponents.length}`;
       return;
     }
 
     // Campaign Tournament Selector
     this.el.tournamentBracketStrip.hidden = true;
+    this.el.activeBoonsStrip.hidden = true;
     this.el.lobbyEyebrow.textContent = 'Multi-Tournament Campaign';
     this.el.lobbyTitle.textContent = 'Select a Tournament Arena';
 
@@ -1252,6 +1344,8 @@ class JoustGame {
         const ownedList = this.save.owned[catKey] || [];
         const owned = ownedList.includes(item.id);
         const equipped = this.save.equipped[catKey] === item.id;
+        const reqTier = item.requiredTournament || 1;
+        const unlocked = owned || this.save.unlockedTournament >= reqTier;
         const level = owned ? getItemUpgradeLevel(this.save, item.id) : 1;
         const eff = getEffectiveItem(catKey, item, level);
         const pills = getItemBonusPills(catKey, eff);
@@ -1262,7 +1356,13 @@ class JoustGame {
         card.innerHTML = `
           <div class="armory-card-head">
             <h3>${this.escapeHtml(item.name)}</h3>
-            ${owned ? `<span class="lv-badge">Lv ${level}/${MAX_UPGRADE_LEVEL}</span>` : ''}
+            ${
+              owned
+                ? `<span class="lv-badge">Lv ${level}/${MAX_UPGRADE_LEVEL}</span>`
+                : !unlocked
+                  ? `<span class="tier-lock-badge">Tier ${reqTier}</span>`
+                  : ''
+            }
           </div>
           <div class="bonus-pill-list">
             ${pills.map((p) => `<span class="bonus-pill">${this.escapeHtml(p)}</span>`).join('')}
@@ -1294,6 +1394,9 @@ class JoustGame {
             this.renderArmory();
             this.refreshAllUI();
           });
+        } else if (!unlocked) {
+          actionBtn.textContent = `Unlock Tier ${reqTier} Tourney`;
+          actionBtn.disabled = true;
         } else {
           actionBtn.textContent = `Buy (${item.cost} Florins)`;
           actionBtn.disabled = this.save.florins < item.cost;
