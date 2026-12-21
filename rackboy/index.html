@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none';"
+  />
+  <title>RACK-01 // Modular Browser Synth Rack</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23D4D6D8' stroke='%23A9ADB1' stroke-width='2.5'/%3E%3Ccircle cx='14.5' cy='16' r='9' fill='%23E0771C'/%3E%3Ccircle cx='14.5' cy='16' r='3.5' fill='%23F3EFE6'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="rack-app">
+    <!-- Asymmetric Zipper Background Motif (62% axis) -->
+    <div class="rack-zipper" aria-hidden="true"></div>
+
+    <!-- Fixed Top Transport & Master Strip -->
+    <header class="transport-bar" aria-label="Master Transport and Session Controls">
+      <div class="transport-bar__brand">
+        <!-- Offset Amber Acrylic Dial Emblem in Steel Bezel -->
+        <svg class="rack-dial" viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+          <circle cx="18" cy="18" r="16" fill="var(--steel-lt)" stroke="var(--steel)" stroke-width="2" />
+          <circle cx="16.5" cy="18" r="10.2" fill="var(--amber)" />
+          <circle cx="16.5" cy="18" r="4" fill="var(--vinyl)" />
+          <line id="rack-dial-hand" x1="16.5" y1="18" x2="16.5" y2="10.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <div class="brand-plate">
+          <span class="brand-plate__title">RACK-01</span>
+          <span class="brand-plate__sub">V1.0 · AUDIO ENGINE</span>
+        </div>
+      </div>
+
+      <!-- Transport Playback Controls -->
+      <div class="transport-section transport-section--play">
+        <button id="btn-play" type="button" class="hw-transport-btn hw-transport-btn--play" title="Play / Pause (Space)">
+          <span class="hw-led" id="led-play"></span>
+          <span>PLAY</span>
+        </button>
+        <button id="btn-stop" type="button" class="hw-transport-btn hw-transport-btn--stop" title="Stop and rewind to step 1">
+          <span class="hw-led" id="led-stop"></span>
+          <span>STOP</span>
+        </button>
+        <button id="btn-tap" type="button" class="hw-transport-btn hw-transport-btn--tap" title="Tap Tempo">
+          <span>TAP</span>
+        </button>
+      </div>
+
+      <!-- Master Typographic Instrument Readout -->
+      <div class="transport-lcd hw-lcd" aria-live="off">
+        <div class="transport-lcd__cell">
+          <label for="input-bpm" class="transport-lcd__label">TEMPO</label>
+          <div class="transport-lcd__inline">
+            <input id="input-bpm" class="transport-lcd__input" type="number" min="40" max="240" step="1" value="94" />
+            <span class="transport-lcd__unit">BPM</span>
+          </div>
+        </div>
+        <div class="transport-lcd__divider"></div>
+        <div class="transport-lcd__cell">
+          <label for="input-swing" class="transport-lcd__label">SWING</label>
+          <div class="transport-lcd__inline">
+            <input id="input-swing" class="transport-lcd__input transport-lcd__input--sm" type="number" min="50" max="75" step="1" value="55" />
+            <span class="transport-lcd__unit">%</span>
+          </div>
+        </div>
+        <div class="transport-lcd__divider"></div>
+        <div class="transport-lcd__cell">
+          <label for="select-meter" class="transport-lcd__label">METER</label>
+          <select id="select-meter" class="transport-lcd__select" title="Master time signature">
+            <option value="4/4" selected>4/4</option>
+            <option value="3/4">3/4</option>
+            <option value="5/4">5/4</option>
+            <option value="6/8">6/8</option>
+            <option value="7/8">7/8</option>
+            <option value="12/8">12/8</option>
+          </select>
+        </div>
+        <div class="transport-lcd__divider"></div>
+        <div class="transport-lcd__cell transport-lcd__cell--pos">
+          <span class="transport-lcd__label">BAR</span>
+          <span id="lcd-pos" class="transport-lcd__readout">01:1:01</span>
+        </div>
+      </div>
+
+      <!-- Master Volume + Mini Peak Meter -->
+      <div class="transport-section transport-section--master">
+        <div id="transport-master-vol"></div>
+        <div class="mini-vu" id="mini-vu" aria-label="Master output meter"></div>
+      </div>
+
+      <!-- Session + Add Instrument + MIDI + WebMCP + Theme Toggle -->
+      <div class="transport-section transport-section--actions">
+        <div class="add-picker">
+          <button id="btn-add-instrument" type="button" class="hw-btn hw-btn--accent" aria-haspopup="menu" aria-expanded="false">
+            + MODULE
+          </button>
+          <div id="add-instrument-menu" class="add-picker__menu" role="menu" hidden></div>
+        </div>
+
+        <div class="session-group">
+          <button id="btn-save-json" type="button" class="hw-btn" title="Export session JSON file">SAVE</button>
+          <button id="btn-load-json" type="button" class="hw-btn" title="Import session JSON file">LOAD</button>
+          <button id="btn-reset-session" type="button" class="hw-btn" title="Reset to default starter rack">INIT</button>
+          <input id="input-load-json" type="file" accept=".json,application/json" hidden />
+        </div>
+
+        <div class="midi-pill" title="Web MIDI Input Devices">
+          <span class="hw-led" id="led-midi"></span>
+          <span class="midi-pill__label">MIDI</span>
+          <select id="select-midi-in" class="hw-select midi-pill__select" aria-label="MIDI Input Device">
+            <option value="all">NO MIDI</option>
+          </select>
+        </div>
+
+        <button id="btn-webmcp" type="button" class="webmcp-badge" title="Inspect &amp; run registered WebMCP tools">
+          <span class="hw-led" id="led-webmcp"></span>
+          <span id="webmcp-label">TOOL: 0</span>
+        </button>
+
+        <button id="btn-theme-toggle" type="button" class="hw-btn theme-toggle-btn" title="Switch Light (Vinyl White) / Dark (Smoked Acrylic) mode" aria-label="Toggle color theme">
+          <span class="theme-toggle-btn__dot" aria-hidden="true"></span>
+          <span id="theme-toggle-label">LIGHT</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 19-Inch Brushed Steel Rack Cabinet -->
+    <main class="rack-cabinet" aria-label="Modular Instrument Rack">
+      <div class="rack-rail rack-rail--left" aria-hidden="true"></div>
+      <div class="rack-column">
+        <div id="arranger-slot" class="arranger-slot"></div>
+        <div id="pianoroll-slot" class="pianoroll-slot"></div>
+        <div id="rack-mount" class="rack-mount"></div>
+      </div>
+      <div class="rack-rail rack-rail--right" aria-hidden="true"></div>
+    </main>
+
+    <!-- Linked Disc Motif Divider -->
+    <div class="rack-discmail" aria-hidden="true"></div>
+
+    <!-- Collapsible Bottom Master Mixer & Shared FX Unit -->
+    <section id="master-fx-dock" class="master-dock" aria-label="Master Mixer and Shared FX Unit">
+      <div class="master-dock__bar">
+        <button id="btn-toggle-master" type="button" class="master-dock__toggle" aria-expanded="true">
+          <span id="master-dock-chevron">▾</span>
+          <span class="hw-led hw-led--on" style="--led-color: var(--olive);"></span>
+          <span>MASTER AUDIO / MIXER &amp; SHARED FX</span>
+        </button>
+        <div class="master-dock__meta">
+          <span class="master-dock__badge master-dock__badge--live">PLATE REV</span>
+          <span class="master-dock__badge master-dock__badge--tool">PING-PONG DLY</span>
+          <span class="master-dock__badge" id="limiter-gr-badge">LIM GR: 0.0dB</span>
+        </div>
+      </div>
+
+      <div id="master-fx-body" class="master-dock__body">
+        <!-- Reverb Return Module -->
+        <div class="fx-module">
+          <div class="fx-module__title">SHARED REVERB BUS</div>
+          <div class="fx-module__knobs" id="fx-reverb-knobs"></div>
+        </div>
+
+        <!-- Stereo Delay Module -->
+        <div class="fx-module">
+          <div class="fx-module__title">STEREO FEEDBACK DELAY</div>
+          <div class="fx-module__row">
+            <div class="fx-module__knobs" id="fx-delay-knobs"></div>
+            <div class="fx-delay-divs" role="group" aria-label="Delay tempo sync division">
+              <span class="fx-delay-divs__label">SYNC</span>
+              <button type="button" class="hw-btn hw-btn--xs" data-delay-div="0.5">1/8</button>
+              <button type="button" class="hw-btn hw-btn--xs is-active" data-delay-div="0.75">3/16</button>
+              <button type="button" class="hw-btn hw-btn--xs" data-delay-div="1">1/4</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Master Saturation / Limiter / Output Meter -->
+        <div class="fx-module fx-module--master">
+          <div class="fx-module__title">MASTER DRIVE / LIMITER</div>
+          <div class="fx-module__row">
+            <div class="fx-module__knobs" id="fx-master-knobs"></div>
+            <div class="master-vu-wrap">
+              <div class="master-vu-label">OUT PEAK</div>
+              <div id="master-vu-meter" class="master-vu"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- WebMCP Tool Registry & Interactive Playground Modal -->
+  <dialog id="webmcp-dialog" class="hw-dialog">
+    <div class="hw-dialog__header">
+      <div>
+        <h3 class="hw-dialog__title">WEBMCP TOOL ROUTER &amp; PLAYGROUND</h3>
+        <div id="webmcp-mode-text" class="hw-dialog__sub"></div>
+      </div>
+      <button id="btn-close-webmcp" type="button" class="hw-icon-btn">×</button>
+    </div>
+    <div class="webmcp-playground">
+      <div class="webmcp-playground__row">
+        <select id="webmcp-run-select" class="hw-select webmcp-playground__select" aria-label="Select WebMCP tool"></select>
+        <button id="btn-webmcp-run" type="button" class="hw-btn hw-btn--accent">RUN TOOL</button>
+      </div>
+      <div class="webmcp-playground__grid">
+        <div class="webmcp-playground__col">
+          <label for="webmcp-run-args" class="webmcp-playground__label">ARGUMENTS (JSON)</label>
+          <textarea id="webmcp-run-args" class="webmcp-playground__textarea" rows="4" spellcheck="false">{}</textarea>
+        </div>
+        <div class="webmcp-playground__col">
+          <div class="webmcp-playground__label" id="webmcp-run-status">RESPONSE</div>
+          <pre id="webmcp-run-output" class="webmcp-playground__output">Select a tool and click RUN TOOL...</pre>
+        </div>
+      </div>
+    </div>
+    <div id="webmcp-tool-list" class="hw-dialog__body"></div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

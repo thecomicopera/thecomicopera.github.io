@@ -1,0 +1,2592 @@
+/* ============================================================================
+   RACK-01 // Space Age Hardware Rack CSS (Light & Dark Modes)
+   Zero network requests · Sculpted ivory vinyl, smoked acrylic, brushed steel,
+   warm amber, oxblood patent, olive wool, and cobalt focus rings.
+   ============================================================================ */
+
+/* --- Light Mode Default: "Bakelite Futurism / Vinyl White" --- */
+:root {
+  --vinyl: #f3efe6;
+  --cream: #e7e0d2;
+  --cream-lt: #f0ebe1;
+  --cream-well: #dfd7c6;
+  --ink: #141312;
+  --lucite: #3b3632;
+  --muted: #675f57;
+  --steel: #a9adb1;
+  --steel-lt: #d4d6d8;
+  --steel-dk: #80858b;
+  --amber: #e0771c;
+  --amber-hover: #c9650f;
+  --oxblood: #6e1a1f;
+  --oxblood-fill: #6e1a1f;
+  --olive: #5e6233;
+  --cobalt: #1f3fa8;
+
+  /* Guaranteed WCAG AA/AAA text colors on filled accents */
+  --on-amber: #141312;
+  --on-olive: #f3efe6;
+  --on-oxblood: #f3efe6;
+  --on-ink: #f3efe6;
+
+  /* Structural surface & key tones */
+  --rail-bg: linear-gradient(90deg, #b7bbc0 0%, #cfd2d5 48%, #a6aaaf 100%);
+  --header-bg: linear-gradient(180deg, #cbcfd2 0%, #b7bbc0 100%);
+  --ear-bg: linear-gradient(90deg, #c6c9cc 0%, #b4b8bc 52%, #c2c5c8 100%);
+  --pad-bg: #f3efe6;
+  --pad-hover: #ebe4d6;
+  --grid-line: rgba(59, 54, 50, 0.14);
+  --grid-beat: rgba(59, 54, 50, 0.32);
+  --lane-black: rgba(59, 54, 50, 0.08);
+  --key-white: #f7f4ec;
+  --key-white-hover: #e7e0d2;
+  --key-black: #141312;
+  --shadow-soft: 0 2px 6px rgba(20, 19, 18, 0.08);
+  --shadow-modal: 0 18px 42px rgba(20, 19, 18, 0.22);
+
+  /* Typography — local-first fallback stacks */
+  --font-display: "Syncopate", "Eurostile", "Arial Black", sans-serif;
+  --font-body: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Consolas", "SFMono-Regular", "Menlo", monospace;
+}
+
+/* --- Dark Mode: "Smoked Acrylic" (System preference when not forced light) --- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --vinyl: #171514;
+    --cream: #24201d;
+    --cream-lt: #2d2824;
+    --cream-well: #1b1816;
+    --ink: #ede7db;
+    --lucite: #c9c1b4;
+    --muted: #9b9285;
+    --steel: #5c5a57;
+    --steel-lt: #75726e;
+    --steel-dk: #3c3a38;
+    --amber: #f08a2c;
+    --amber-hover: #d8771e;
+    --oxblood: #d9646b;
+    --oxblood-fill: #842329;
+    --olive: #6f743e;
+    --cobalt: #5b82f6;
+
+    --on-amber: #141312;
+    --on-olive: #f3efe6;
+    --on-oxblood: #f3efe6;
+    --on-ink: #171514;
+
+    --rail-bg: linear-gradient(90deg, #3c3a38 0%, #4b4845 50%, #343230 100%);
+    --header-bg: linear-gradient(180deg, #373431 0%, #2c2926 100%);
+    --ear-bg: linear-gradient(90deg, #3f3d3a 0%, #312f2d 55%, #3c3a37 100%);
+    --pad-bg: #1c1917;
+    --pad-hover: #292420;
+    --grid-line: rgba(237, 231, 219, 0.08);
+    --grid-beat: rgba(237, 231, 219, 0.22);
+    --lane-black: rgba(0, 0, 0, 0.28);
+    --key-white: #d8d1c4;
+    --key-white-hover: #ede7db;
+    --key-black: #12100f;
+    --shadow-soft: 0 3px 10px rgba(0, 0, 0, 0.35);
+    --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.72);
+  }
+}
+
+/* Explicit Dark Mode Toggle Override */
+:root[data-theme="dark"] {
+  --vinyl: #171514;
+  --cream: #24201d;
+  --cream-lt: #2d2824;
+  --cream-well: #1b1816;
+  --ink: #ede7db;
+  --lucite: #c9c1b4;
+  --muted: #9b9285;
+  --steel: #5c5a57;
+  --steel-lt: #75726e;
+  --steel-dk: #3c3a38;
+  --amber: #f08a2c;
+  --amber-hover: #d8771e;
+  --oxblood: #d9646b;
+  --oxblood-fill: #842329;
+  --olive: #6f743e;
+  --cobalt: #5b82f6;
+
+  --on-amber: #141312;
+  --on-olive: #f3efe6;
+  --on-oxblood: #f3efe6;
+  --on-ink: #171514;
+
+  --rail-bg: linear-gradient(90deg, #3c3a38 0%, #4b4845 50%, #343230 100%);
+  --header-bg: linear-gradient(180deg, #373431 0%, #2c2926 100%);
+  --ear-bg: linear-gradient(90deg, #3f3d3a 0%, #312f2d 55%, #3c3a37 100%);
+  --pad-bg: #1c1917;
+  --pad-hover: #292420;
+  --grid-line: rgba(237, 231, 219, 0.08);
+  --grid-beat: rgba(237, 231, 219, 0.22);
+  --lane-black: rgba(0, 0, 0, 0.28);
+  --key-white: #d8d1c4;
+  --key-white-hover: #ede7db;
+  --key-black: #12100f;
+  --shadow-soft: 0 3px 10px rgba(0, 0, 0, 0.35);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.72);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Cobalt focus ring ONLY for keyboard focus */
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--vinyl);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.rack-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--vinyl);
+}
+
+/* Asymmetric Zipper Motif (62% width, behind content) */
+.rack-zipper {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 62%;
+  width: 10px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--steel) 0 3px,
+    transparent 3px 9px
+  );
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Linked Disc Motif Divider */
+.rack-discmail {
+  position: relative;
+  z-index: 2;
+  height: 26px;
+  margin: 4px 0 0;
+  opacity: 0.7;
+  background:
+    radial-gradient(circle at 13px 13px, var(--steel-lt) 0 8px, var(--steel) 8.5px 9.5px, transparent 10px) 0 0 / 26px 26px,
+    radial-gradient(circle at 13px 13px, transparent 0 2.5px, var(--lucite) 3px 3.8px, transparent 4.3px) 13px 0 / 26px 26px;
+}
+
+/* ============================================================================
+   Fixed Top Transport & Master Strip
+   ============================================================================ */
+
+.transport-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 9px 18px;
+  background: var(--cream);
+  border-bottom: 1.5px solid var(--steel);
+}
+
+.transport-bar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rack-dial {
+  flex-shrink: 0;
+  display: block;
+}
+
+.brand-plate {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand-plate__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+
+.brand-plate__sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.transport-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Pill Transport Buttons */
+.hw-transport-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 13px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--vinyl);
+  border: 1.5px solid var(--lucite);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 120ms ease-out;
+}
+
+.hw-transport-btn:hover {
+  background: var(--cream-well);
+}
+
+.hw-transport-btn:active,
+.hw-transport-btn.is-flash {
+  transform: translateY(1px);
+}
+
+.hw-transport-btn--play {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-amber);
+}
+
+.hw-transport-btn--play:hover {
+  background: var(--amber-hover);
+  border-color: var(--amber-hover);
+}
+
+.hw-transport-btn--play.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+
+/* Clean Typographic Hardware Readout (No scanlines or neon glow) */
+.hw-lcd {
+  background: var(--vinyl);
+  border: 1.5px solid var(--steel);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  color: var(--ink);
+}
+
+.hw-lcd--teal {
+  background: var(--vinyl);
+  color: var(--ink);
+}
+
+.transport-lcd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 14px;
+  height: 34px;
+}
+
+.transport-lcd__cell {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.transport-lcd__label {
+  font-size: 7.5px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  margin-bottom: 2px;
+  text-transform: uppercase;
+}
+
+.transport-lcd__inline {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.transport-lcd__input {
+  width: 38px;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 0;
+}
+
+.transport-lcd__input--sm {
+  width: 28px;
+}
+
+.transport-lcd__unit {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.transport-lcd__select {
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 0;
+  cursor: pointer;
+}
+
+.transport-lcd__select option {
+  background: var(--vinyl);
+  color: var(--ink);
+}
+
+.transport-lcd__readout {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  min-width: 60px;
+  color: var(--oxblood);
+}
+
+.transport-lcd__divider {
+  width: 1px;
+  height: 20px;
+  background: var(--steel);
+}
+
+/* Uniform Pill Buttons & Selects */
+.hw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 11px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--vinyl);
+  border: 1.5px solid var(--lucite);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+
+.hw-btn:hover:not(:disabled) {
+  background: var(--cream-well);
+}
+
+.hw-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.hw-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.hw-btn--xs {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 9px;
+  border-width: 1px;
+}
+
+.hw-btn--accent {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-amber);
+}
+
+.hw-btn--accent:hover:not(:disabled) {
+  background: var(--amber-hover);
+  border-color: var(--amber-hover);
+}
+
+.hw-btn--warn {
+  border-color: var(--oxblood);
+  color: var(--oxblood);
+}
+
+.hw-btn.is-active {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-amber);
+}
+
+.hw-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 11px;
+  color: var(--ink);
+  background: var(--vinyl);
+  border: 1px solid var(--steel-dk);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 130ms ease-out;
+}
+
+.hw-icon-btn:hover {
+  background: var(--cream-well);
+}
+
+.hw-icon-btn--danger:hover {
+  background: var(--oxblood-fill);
+  border-color: var(--oxblood-fill);
+  color: var(--on-oxblood);
+}
+
+.hw-select-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lucite);
+}
+
+.hw-select {
+  height: 24px;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--vinyl);
+  border: 1px solid var(--steel-dk);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.hw-select option {
+  background: var(--vinyl);
+  color: var(--ink);
+}
+
+/* Crisp Indicator Dot (No neon blur) */
+.hw-led {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--steel);
+  border: 1px solid var(--lucite);
+  flex-shrink: 0;
+}
+
+.hw-led--on {
+  background: var(--led-color, var(--amber));
+  border-color: var(--ink);
+}
+
+/* Add Instrument Dropdown */
+.add-picker {
+  position: relative;
+}
+
+.add-picker__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 224px;
+  background: var(--vinyl);
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: var(--shadow-modal);
+  padding: 5px;
+  z-index: 60;
+}
+
+.add-picker__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.add-picker__item:hover {
+  background: var(--cream);
+}
+
+.add-picker__name {
+  flex: 1;
+  font-weight: 700;
+}
+
+.add-picker__type {
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.session-group {
+  display: flex;
+  gap: 4px;
+}
+
+/* Olive Wool Tool Pills (MIDI & WebMCP) */
+.midi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 9px;
+  background: var(--olive);
+  border: 1px solid var(--olive);
+  border-radius: 999px;
+  color: var(--on-olive);
+}
+
+.midi-pill__label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--on-olive);
+}
+
+.midi-pill__select {
+  height: 20px;
+  max-width: 104px;
+  font-size: 9.5px;
+  border: none;
+  background: transparent;
+  color: var(--on-olive);
+  padding: 0 2px;
+}
+
+.midi-pill__select option {
+  background: var(--vinyl);
+  color: var(--ink);
+}
+
+.webmcp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  padding: 0 11px;
+  background: var(--olive);
+  border: 1px solid var(--olive);
+  border-radius: 999px;
+  color: var(--on-olive);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.webmcp-badge:hover {
+  filter: brightness(1.08);
+}
+
+.theme-toggle-btn {
+  gap: 6px;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.theme-toggle-btn:hover {
+  background: var(--lucite);
+  border-color: var(--lucite);
+}
+
+.theme-toggle-btn__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+/* ============================================================================
+   Tactile Rotary Knobs (Brushed Steel Ring + Amber / Ivory Bakelite Cap)
+   ============================================================================ */
+
+.hw-knob {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  user-select: none;
+}
+
+.hw-knob__dial {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  cursor: ns-resize;
+  display: grid;
+  place-items: center;
+  background: var(--steel-lt);
+  border: 1px solid var(--steel-dk);
+}
+
+.hw-knob--sm .hw-knob__dial {
+  width: 28px;
+  height: 28px;
+}
+
+.hw-knob--lg .hw-knob__dial {
+  width: 44px;
+  height: 44px;
+}
+
+.hw-knob__ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 225deg,
+    var(--knob-accent, var(--amber)) 0deg,
+    var(--knob-accent, var(--amber)) calc(var(--knob-norm, 0.5) * 270deg),
+    transparent calc(var(--knob-norm, 0.5) * 270deg),
+    transparent 270deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%);
+  mask: radial-gradient(circle, transparent 62%, #000 64%);
+}
+
+.hw-knob--amber {
+  --knob-accent: var(--amber);
+  --knob-cap: var(--amber);
+  --knob-notch: var(--on-amber);
+}
+
+.hw-knob--teal {
+  --knob-accent: var(--olive);
+  --knob-cap: var(--vinyl);
+  --knob-notch: var(--ink);
+}
+
+.hw-knob--red {
+  --knob-accent: var(--oxblood);
+  --knob-cap: var(--oxblood-fill);
+  --knob-notch: var(--on-oxblood);
+}
+
+.hw-knob__cap {
+  position: relative;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: var(--knob-cap, var(--amber));
+  border: 1.5px solid var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.hw-knob__indicator {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 2px;
+  height: 40%;
+  transform: translateX(-50%);
+  background: var(--knob-notch, var(--ink));
+  border-radius: 1px;
+}
+
+.hw-knob__value {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.hw-knob__label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1;
+}
+
+/* ============================================================================
+   19-Inch Brushed Steel Rack Cabinet & Mounting Rails
+   ============================================================================ */
+
+.rack-cabinet {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 18px;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px 16px 24px;
+}
+
+.rack-rail {
+  background: var(--rail-bg);
+  border: 1px solid var(--steel-dk);
+  border-radius: 2px;
+  position: relative;
+}
+
+.rack-rail::after {
+  content: "";
+  position: absolute;
+  inset: 10px 4px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--steel-dk) 0 3px,
+    transparent 3px 16px
+  );
+  opacity: 0.35;
+}
+
+.rack-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.arranger-slot,
+.pianoroll-slot,
+.rack-mount {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.rack-empty {
+  padding: 48px 20px;
+  display: grid;
+  place-items: center;
+}
+
+.rack-empty__plate {
+  padding: 22px 30px;
+  background: var(--cream);
+  border: 1.5px dashed var(--steel-dk);
+  border-radius: 20px;
+  text-align: center;
+}
+
+.rack-empty__title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--oxblood);
+  margin-bottom: 6px;
+}
+
+.rack-empty__sub {
+  color: var(--lucite);
+  font-size: 12px;
+}
+
+/* ============================================================================
+   Individual Rack Unit Chrome (Brushed Steel Ears + Cream Faceplate)
+   ============================================================================ */
+
+.rack-unit {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 24px;
+  background: var(--cream);
+  border: 1.5px solid var(--steel-dk);
+  border-radius: 6px;
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.rack-unit__ear {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  background: var(--ear-bg);
+  border-right: 1px solid var(--steel-dk);
+}
+
+.rack-unit__ear--right {
+  border-right: none;
+  border-left: 1px solid var(--steel-dk);
+}
+
+.rack-screw {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--vinyl), var(--steel) 68%, var(--steel-dk) 100%);
+  border: 1px solid var(--lucite);
+  position: relative;
+}
+
+.rack-screw::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 1.5px;
+  right: 1.5px;
+  height: 1.5px;
+  background: var(--lucite);
+  transform: rotate(35deg);
+}
+
+.rack-unit__chassis {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rack-unit__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--steel-dk);
+}
+
+.rack-unit__title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rack-unit__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.rack-unit__id {
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--vinyl);
+  border: 1px solid var(--steel-dk);
+  border-radius: 999px;
+}
+
+.rack-unit__reorder {
+  display: flex;
+  gap: 2px;
+}
+
+.rack-unit__mixer-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hw-toggle-btn {
+  width: 24px;
+  height: 24px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--vinyl);
+  border: 1px solid var(--lucite);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.hw-toggle-btn--mute.is-active {
+  background: var(--amber);
+  border-color: var(--ink);
+  color: var(--on-amber);
+}
+
+.hw-toggle-btn--solo.is-active {
+  background: var(--oxblood-fill);
+  border-color: var(--oxblood-fill);
+  color: var(--on-oxblood);
+}
+
+.rack-unit__body {
+  padding: 12px 14px;
+  background: var(--cream);
+}
+
+.rack-unit.is-collapsed .rack-unit__body {
+  display: none;
+}
+
+/* ============================================================================
+   AR-01 Scene Arranger (Capsule Scene Strip)
+   ============================================================================ */
+
+.arr-header {
+  gap: 8px 12px;
+}
+
+.arr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.arr-body {
+  padding: 10px 14px !important;
+}
+
+.arr-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.arr-scene {
+  position: relative;
+  flex: 1 0 156px;
+  max-width: 235px;
+  display: flex;
+  flex-direction: column;
+  background: var(--vinyl);
+  border: 1.5px solid var(--steel-dk);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 140ms ease-out, border-color 140ms ease-out;
+}
+
+.arr-scene:hover {
+  transform: translateY(-1px);
+}
+
+.arr-scene.is-active {
+  background: var(--amber);
+  border-color: var(--ink);
+  color: var(--on-amber);
+}
+
+.arr-scene.is-queued {
+  border-color: var(--oxblood);
+  border-width: 2px;
+}
+
+.arr-scene__led {
+  height: 4px;
+  background: var(--cream-well);
+}
+
+.arr-scene.is-active .arr-scene__led {
+  background: var(--ink);
+}
+
+.arr-scene.is-queued .arr-scene__led {
+  background: var(--oxblood);
+  animation: arr-blink 0.55s steps(2, start) infinite;
+}
+
+@keyframes arr-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.arr-scene__launch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 10px 4px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-family: var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+}
+
+.arr-scene__idx {
+  font-size: 9px;
+  opacity: 0.65;
+}
+
+.arr-scene__name {
+  flex: 1;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arr-scene__tag {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.arr-scene.is-queued .arr-scene__tag {
+  color: var(--oxblood);
+}
+
+.arr-scene__footer {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 8px 6px;
+}
+
+.arr-mini-btn {
+  height: 18px;
+  min-width: 19px;
+  padding: 0 5px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px solid var(--steel-dk);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.arr-mini-btn:hover:not(:disabled) {
+  background: var(--cream-well);
+}
+
+.arr-mini-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.arr-mini-btn--bars {
+  margin-right: auto;
+  color: var(--oxblood);
+  font-weight: 700;
+}
+
+.arr-mini-btn--del:hover:not(:disabled) {
+  background: var(--oxblood-fill);
+  border-color: var(--oxblood-fill);
+  color: var(--on-oxblood);
+}
+
+.arr-scene__prog {
+  height: 3px;
+  background: rgba(20, 19, 18, 0.12);
+}
+
+.arr-scene__prog-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--ink);
+  transition: width 40ms linear;
+}
+
+/* ============================================================================
+   PR-01 Multi-Track Piano Roll & Control Router
+   ============================================================================ */
+
+.pr-header {
+  gap: 8px 12px;
+}
+
+.pr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pr-target-select {
+  min-width: 165px;
+}
+
+.pr-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pr-note-count {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--lucite);
+  padding: 2px 8px;
+  background: var(--vinyl);
+  border: 1px solid var(--steel-dk);
+  border-radius: 999px;
+}
+
+.pr-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 10px 14px !important;
+}
+
+.pr-ruler-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  background: var(--cream-lt);
+  border: 1px solid var(--steel-dk);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+}
+
+.pr-ruler-corner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  border-right: 1px solid var(--steel);
+}
+
+.pr-ruler {
+  display: flex;
+  height: 22px;
+}
+
+.pr-ruler__beat {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding-left: 5px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--muted);
+  border-left: 1px solid var(--grid-line);
+}
+
+.pr-ruler__beat.is-bar {
+  color: var(--ink);
+  font-weight: 700;
+  border-left: 1.5px solid var(--steel-dk);
+}
+
+.pr-ruler__beat.is-accent {
+  color: var(--oxblood);
+  border-left: 1px solid var(--oxblood);
+}
+
+.pr-rec-btn.is-armed {
+  background: var(--oxblood-fill);
+  border-color: var(--oxblood-fill);
+  color: var(--on-oxblood);
+}
+
+.pr-scroll-wrap {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  max-height: 230px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--vinyl);
+  border: 1px solid var(--steel-dk);
+}
+
+.pr-keys-rail {
+  display: flex;
+  flex-direction: column;
+  border-right: 1.5px solid var(--steel-dk);
+  background: var(--cream);
+}
+
+.pr-key {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--grid-line);
+  padding: 0 5px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  background: var(--key-white);
+  color: var(--ink);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.pr-key.is-black {
+  background: var(--key-black);
+  color: transparent;
+}
+
+.pr-key.is-c {
+  font-weight: 700;
+  border-bottom: 1px solid var(--steel-dk);
+}
+
+.pr-key.is-drum {
+  background: var(--cream-lt);
+  color: var(--ink);
+  text-align: left;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pr-key.is-pressed,
+.pr-key:hover {
+  background: var(--amber);
+  color: var(--on-amber);
+}
+
+.pr-grid {
+  position: relative;
+  width: 100%;
+  cursor: crosshair;
+  background-color: var(--vinyl);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-beat) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size:
+    calc(100% / var(--pr-subdivs, 32)) 100%,
+    calc(100% / var(--pr-beats, 8)) 100%,
+    100% var(--pr-row-h, 18px);
+}
+
+.pr-notes-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.pr-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.pr-lane.is-black {
+  background: var(--lane-black);
+}
+
+.pr-lane.is-c {
+  border-bottom: 1px solid var(--grid-beat);
+}
+
+.pr-lane.is-alt {
+  background: var(--lane-black);
+}
+
+.pr-note {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--amber);
+  border: 1.5px solid var(--ink);
+  opacity: var(--vel-alpha, 0.95);
+  cursor: grab;
+  overflow: hidden;
+  z-index: 3;
+}
+
+.pr-note--drum {
+  background: var(--oxblood-fill);
+  border-color: var(--ink);
+}
+
+.pr-note.is-dragging {
+  cursor: grabbing;
+  z-index: 6;
+}
+
+.pr-note__label {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--on-amber);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.pr-note--drum .pr-note__label {
+  color: var(--on-oxblood);
+}
+
+.pr-note__resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  background: rgba(20, 19, 18, 0.22);
+}
+
+.pr-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--oxblood);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 8;
+}
+
+/* Velocity Lane */
+.pr-vel-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  height: 44px;
+  background: var(--cream-lt);
+  border: 1px solid var(--steel-dk);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+}
+
+.pr-vel-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  border-right: 1px solid var(--steel);
+}
+
+.pr-vel-lane {
+  position: relative;
+  height: 100%;
+  background: var(--vinyl);
+}
+
+.pr-vel-stem {
+  position: absolute;
+  bottom: 0;
+  top: 2px;
+  width: 10px;
+  transform: translateX(-3px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: ns-resize;
+}
+
+.pr-vel-stem__fill {
+  width: 5px;
+  background: var(--amber);
+  border: 1px solid var(--ink);
+  border-bottom: none;
+  border-radius: 2px 2px 0 0;
+}
+
+.pr-hint {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+
+/* ============================================================================
+   Instrument 1: WD98 Drum & Bass Groovebox (Pad Matrix)
+   ============================================================================ */
+
+.wd98-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wd98-top-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.35fr) minmax(190px, 0.9fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 12px;
+  background: var(--cream-lt);
+  border: 1px solid var(--steel);
+  border-radius: 12px;
+}
+
+.wd98-lcd {
+  padding: 8px 12px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 48px;
+  justify-content: center;
+}
+
+.hw-lcd__line--main {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.hw-lcd__line--sub {
+  font-size: 9.5px;
+  color: var(--oxblood);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wd98-selectors {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wd98-selectors .hw-select {
+  flex: 1;
+}
+
+.wd98-clear-row {
+  display: flex;
+  gap: 5px;
+}
+
+.wd98-master-knobs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 13 Rounded-Square Drum Pads + Bass Selector */
+.wd98-pads-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.wd98-pad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 58px;
+  padding: 7px 8px;
+  text-align: left;
+  color: var(--ink);
+  background: var(--pad-bg);
+  border: 1.5px solid var(--lucite);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: transform 80ms ease-out, background-color 110ms ease-out, border-color 110ms ease-out;
+}
+
+.wd98-pad:hover {
+  background: var(--pad-hover);
+}
+
+.wd98-pad.is-selected {
+  border-color: var(--amber);
+  box-shadow: inset 0 0 0 1.5px var(--amber);
+}
+
+.wd98-pad.is-triggered {
+  transform: translateY(1px);
+  background: var(--amber);
+  color: var(--on-amber);
+  border-color: var(--ink);
+}
+
+.wd98-pad.is-dragover {
+  border: 2px dashed var(--olive);
+  background: var(--cream-well);
+}
+
+.wd98-pad--bass {
+  background: var(--cream-lt);
+  border-color: var(--olive);
+}
+
+.wd98-pad--bass.is-selected {
+  border-color: var(--oxblood);
+  box-shadow: inset 0 0 0 1.5px var(--oxblood);
+}
+
+.wd98-pad__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.wd98-pad__short {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: inherit;
+}
+
+.wd98-pad__key {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--muted);
+  padding: 1px 4px;
+  background: var(--cream);
+  border: 1px solid var(--steel);
+  border-radius: 999px;
+}
+
+.wd98-pad__sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--lucite);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.wd98-pad.is-triggered .wd98-pad__sub {
+  color: var(--on-amber);
+}
+
+.wd98-pad.has-sample .wd98-pad__sub {
+  color: var(--oxblood);
+  font-weight: 700;
+}
+
+.wd98-pad__leds {
+  display: flex;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.wd98-pad__led-step,
+.wd98-pad__led-smp {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cream-well);
+  border: 1px solid var(--steel-dk);
+}
+
+.wd98-pad.has-steps .wd98-pad__led-step {
+  background: var(--amber);
+  border-color: var(--ink);
+}
+
+.wd98-pad--bass.has-steps .wd98-pad__led-step {
+  background: var(--oxblood-fill);
+  border-color: var(--ink);
+}
+
+.wd98-pad.has-sample .wd98-pad__led-smp {
+  background: var(--olive);
+  border-color: var(--ink);
+}
+
+/* Selected Pad / Sample Inspector Bar */
+.wd98-inspector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  background: var(--cream-lt);
+  border: 1px solid var(--steel);
+  border-radius: 10px;
+}
+
+.wd98-inspector__info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.wd98-inspector__title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--oxblood);
+}
+
+.wd98-inspector__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.wd98-bass-brush {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.wd98-bass-brush__note {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--oxblood);
+}
+
+.wd98-pad-knobs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 16-Step Sequencer (Numbered Amber & Oxblood Keys) */
+.wd98-seq-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.wd98-seq-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wd98-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wd98-seq-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.wd98-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.wd98-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 5px 2px 4px;
+  background: var(--vinyl);
+  border: 1.5px solid var(--steel-dk);
+  border-radius: 6px;
+  color: var(--lucite);
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+
+.wd98-step.is-beat-start {
+  background: var(--cream-lt);
+  border-color: var(--lucite);
+}
+
+.wd98-step.is-active {
+  background: var(--amber);
+  border-color: var(--ink);
+  color: var(--on-amber);
+}
+
+.wd98-step.is-accent {
+  background: var(--oxblood-fill);
+  border-color: var(--ink);
+  color: var(--on-oxblood);
+}
+
+.wd98-step__led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cream-well);
+  border: 1px solid var(--steel-dk);
+}
+
+.wd98-step.is-active .wd98-step__led {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.wd98-step.is-accent .wd98-step__led {
+  background: var(--on-oxblood);
+  border-color: var(--on-oxblood);
+}
+
+.wd98-step.is-playhead {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.wd98-step.is-playhead .wd98-step__led {
+  background: var(--ink);
+}
+
+.wd98-step.is-out-of-meter,
+.ms01-step.is-out-of-meter {
+  opacity: 0.3;
+}
+
+.wd98-step__num {
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.wd98-step__badge {
+  font-size: 8.5px;
+  font-weight: 700;
+  min-height: 11px;
+}
+
+/* ============================================================================
+   Instrument 2: AURORA-X Dual-Oscillator Synthesizer Faceplate
+   ============================================================================ */
+
+.aurora-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.aurora-top-row {
+  display: grid;
+  grid-template-columns: minmax(210px, 1.25fr) minmax(220px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--cream-lt);
+  border: 1px solid var(--steel);
+  border-radius: 12px;
+}
+
+.aurora-lcd {
+  padding: 7px 12px;
+  border-radius: 10px;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+
+.aurora-patch-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.aurora-preset-select {
+  width: 100%;
+}
+
+.aurora-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.aurora-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--oxblood);
+  min-width: 18px;
+}
+
+.aurora-scope-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--vinyl);
+  border: 1.5px solid var(--lucite);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.aurora-scope-canvas {
+  display: block;
+  width: 180px;
+  height: 50px;
+}
+
+.aurora-scope-mode {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  height: 17px;
+  padding: 0 6px;
+  font-size: 8px;
+}
+
+.aurora-modules-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 0.85fr 1.25fr;
+  gap: 8px;
+}
+
+.aurora-mod {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 8px 10px;
+  background: var(--cream-lt);
+  border: 1px solid var(--steel);
+  border-radius: 10px;
+}
+
+.aurora-mod__title {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--oxblood);
+  border-bottom: 1px solid var(--steel);
+  padding-bottom: 4px;
+}
+
+.aurora-osc-waves {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.aurora-knobs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.aurora-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.aurora-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 42px;
+  padding: 4px 2px;
+  background: var(--vinyl);
+  border: 1px solid var(--steel-dk);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  color: var(--lucite);
+  cursor: pointer;
+}
+
+.aurora-step.is-beat-start {
+  background: var(--cream-lt);
+  border-color: var(--lucite);
+}
+
+.aurora-step.is-active {
+  background: var(--amber);
+  border-color: var(--ink);
+  color: var(--on-amber);
+}
+
+.aurora-step__led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cream-well);
+  border: 1px solid var(--steel-dk);
+}
+
+.aurora-step.is-active .aurora-step__led {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.aurora-step.is-playhead {
+  box-shadow: inset 0 0 0 2px var(--oxblood);
+}
+
+.aurora-step__note {
+  font-size: 8.5px;
+  font-weight: 700;
+}
+
+.aurora-step__idx {
+  font-size: 7.5px;
+  opacity: 0.7;
+}
+
+/* 2-Octave Playable Hardware Keyboard */
+.aurora-keyboard {
+  position: relative;
+  display: flex;
+  height: 60px;
+  padding: 4px;
+  background: var(--steel);
+  border: 1.5px solid var(--lucite);
+  border-radius: 8px;
+  gap: 2px;
+}
+
+.aurora-key {
+  border: 1px solid var(--lucite);
+  border-radius: 0 0 4px 4px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 3px;
+}
+
+.aurora-key--white {
+  flex: 1;
+  background: var(--key-white);
+  color: var(--lucite);
+  z-index: 1;
+}
+
+.aurora-key--white:hover {
+  background: var(--key-white-hover);
+}
+
+.aurora-key--white.is-pressed {
+  background: var(--amber);
+  color: var(--on-amber);
+}
+
+.aurora-key--black {
+  width: 2.6%;
+  min-width: 14px;
+  height: 62%;
+  margin: 0 -1.3%;
+  background: var(--key-black);
+  color: transparent;
+  z-index: 2;
+}
+
+.aurora-key--black.is-pressed {
+  background: var(--oxblood-fill);
+}
+
+/* ============================================================================
+   Instrument 3: MS-01 Compact Mono-Synth Faceplate
+   ============================================================================ */
+
+.ms01-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ms01-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--cream-lt);
+  border: 1px solid var(--steel);
+  border-radius: 10px;
+}
+
+.ms01-left-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ms01-lcd {
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ms01-wave-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.ms01-oct-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--oxblood);
+  min-width: 44px;
+  text-align: center;
+}
+
+.ms01-preset-select {
+  margin-left: 4px;
+}
+
+.ms01-knobs-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ms01-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.ms01-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 4px 2px;
+  background: var(--vinyl);
+  border: 1px solid var(--steel-dk);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  color: var(--lucite);
+  cursor: pointer;
+}
+
+.ms01-step.is-beat-start {
+  background: var(--cream-lt);
+  border-color: var(--lucite);
+}
+
+.ms01-step.is-active {
+  background: var(--amber);
+  border-color: var(--ink);
+  color: var(--on-amber);
+}
+
+.ms01-step.is-accent {
+  background: var(--oxblood-fill);
+  border-color: var(--ink);
+  color: var(--on-oxblood);
+}
+
+.ms01-step__led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cream-well);
+  border: 1px solid var(--steel-dk);
+}
+
+.ms01-step.is-active .ms01-step__led {
+  background: var(--ink);
+}
+
+.ms01-step.is-playhead {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.ms01-step__note {
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.ms01-step__idx {
+  font-size: 7.5px;
+  opacity: 0.7;
+}
+
+/* ============================================================================
+   Collapsible Bottom Master Mixer & Shared FX Unit
+   ============================================================================ */
+
+.master-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 35;
+  background: var(--cream);
+  border-top: 1.5px solid var(--steel-dk);
+}
+
+.master-dock__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 18px;
+  background: var(--cream);
+  border-bottom: 1px solid var(--steel);
+}
+
+.master-dock__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.master-dock__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.master-dock__badge {
+  padding: 3px 9px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  background: var(--vinyl);
+  border: 1px solid var(--steel-dk);
+  border-radius: 999px;
+}
+
+.master-dock__badge--live {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-amber);
+}
+
+.master-dock__badge--tool {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: var(--on-olive);
+}
+
+.master-dock__badge.is-hot {
+  background: var(--oxblood-fill);
+  border-color: var(--oxblood-fill);
+  color: var(--on-oxblood);
+}
+
+.master-dock__body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 18px 12px;
+}
+
+.master-dock.is-collapsed .master-dock__body {
+  display: none;
+}
+
+.fx-module {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 12px;
+  background: var(--vinyl);
+  border: 1px solid var(--steel);
+  border-radius: 12px;
+}
+
+.fx-module__title {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--oxblood);
+  border-bottom: 1px solid var(--steel);
+  padding-bottom: 3px;
+}
+
+.fx-module__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fx-module__knobs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fx-delay-divs {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-end;
+}
+
+.fx-delay-divs__label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+/* Segmented Bakelite VU Meters (Amber + Oxblood Peak) */
+.mini-vu {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  background: var(--vinyl);
+  border: 1px solid var(--steel-dk);
+  border-radius: 999px;
+}
+
+.mini-vu .vu-seg {
+  width: 4px;
+  height: 14px;
+}
+
+.master-vu-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.master-vu-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.master-vu {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 8px;
+  background: var(--cream);
+  border: 1px solid var(--steel-dk);
+  border-radius: 999px;
+}
+
+.vu-seg {
+  width: 6px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--steel-lt);
+}
+
+.vu-seg--green.is-lit {
+  background: var(--olive);
+}
+
+.vu-seg--amber.is-lit {
+  background: var(--amber);
+}
+
+.vu-seg--red.is-lit {
+  background: var(--oxblood-fill);
+}
+
+/* ============================================================================
+   WebMCP Tool Router & Interactive Playground Dialog
+   ============================================================================ */
+
+.hw-dialog {
+  width: min(740px, 94vw);
+  max-height: 85vh;
+  padding: 0;
+  background: var(--vinyl);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: var(--shadow-modal);
+}
+
+.hw-dialog::backdrop {
+  background: rgba(20, 19, 18, 0.55);
+}
+
+.hw-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--cream);
+  border-bottom: 1px solid var(--steel);
+}
+
+.hw-dialog__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.hw-dialog__sub {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.webmcp-playground {
+  padding: 12px 16px;
+  background: var(--cream-lt);
+  border-bottom: 1px solid var(--steel);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.webmcp-playground__row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.webmcp-playground__select {
+  flex: 1;
+  height: 28px;
+  font-size: 11px;
+}
+
+.webmcp-playground__grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 8px;
+}
+
+.webmcp-playground__col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.webmcp-playground__label {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.webmcp-playground__textarea {
+  width: 100%;
+  min-height: 82px;
+  resize: vertical;
+  padding: 7px 9px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink);
+  background: var(--vinyl);
+  border: 1px solid var(--steel-dk);
+  border-radius: 10px;
+  user-select: text;
+}
+
+.webmcp-playground__output {
+  margin: 0;
+  min-height: 82px;
+  max-height: 150px;
+  overflow: auto;
+  padding: 7px 9px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px solid var(--steel);
+  border-radius: 10px;
+  user-select: text;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.hw-dialog__body {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: calc(85vh - 210px);
+}
+
+.webmcp-card {
+  padding: 10px 12px;
+  background: var(--cream);
+  border: 1px solid var(--steel);
+  border-radius: 14px;
+}
+
+.webmcp-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.webmcp-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.webmcp-card__name {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--oxblood);
+}
+
+.webmcp-card__owner {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--on-olive);
+  padding: 2px 7px;
+  background: var(--olive);
+  border-radius: 999px;
+}
+
+.webmcp-card__desc {
+  font-size: 11.5px;
+  color: var(--lucite);
+  margin-bottom: 6px;
+}
+
+.webmcp-card__schema {
+  margin: 0;
+  padding: 7px 9px;
+  background: var(--vinyl);
+  border: 1px solid var(--steel);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--lucite);
+  overflow-x: auto;
+}
+
+/* ============================================================================
+   Reduced Motion & Responsive Breakpoints
+   ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 980px) {
+  .wd98-top-row,
+  .aurora-top-row {
+    grid-template-columns: 1fr;
+  }
+  .aurora-modules-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wd98-pads-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .wd98-steps-grid,
+  .aurora-steps-grid,
+  .ms01-steps-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .master-dock__body,
+  .webmcp-playground__grid {
+    grid-template-columns: 1fr;
+  }
+}
